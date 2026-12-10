@@ -1,0 +1,78 @@
+{
+  "profileId": "crypto-macro-example",
+  "show": {
+    "title": "加密与宏观晨报（配置模板）",
+    "subtitle": "演示如何仅通过修改 Profile JSON 切换到加密货币/财经/政策主题，零代码改动",
+    "hostName": "财经观察主播",
+    "language": "zh-CN",
+    "siteBaseUrl": "https://mxhan.com/podcast",
+    "mode": "audio-only"
+  },
+  "interests": {
+    "domain": "加密货币、宏观经济与政策",
+    "focusKeywords": [
+      "Bitcoin", "Ethereum", "ETF", "Fed", "美联储", "利率", "通胀", "监管", "链上", "Stablecoin", "政策", "财报"
+    ],
+    "boostSources": ["rss_feed", "json_items"],
+    "excludePatterns": ["喊单", "空投教程", "价格预测标题党"]
+  },
+  "editorial": {
+    "minItems": 5,
+    "maxItems": 8,
+    "minItemDurationSec": 30,
+    "maxItemDurationSec": 180,
+    "targetTotalDurationSec": 660,
+    "maxTotalDurationSec": 1200,
+    "videoPolicy": {
+      "enabled": false,
+      "minVideos": 1,
+      "maxVideos": 3,
+      "overlapWithAudio": true
+    }
+  },
+  "voice": {
+    "provider": "edge-tts",
+    "defaultVoice": "zh-CN-YunyangNeural",
+    "rate": "+3%",
+    "pitch": "+0Hz",
+    "speakers": {
+      "host": {
+        "voice": "zh-CN-YunyangNeural",
+        "rate": "+3%",
+        "pitch": "+0Hz"
+      }
+    },
+    "targetLufs": -16.0,
+    "truePeakDb": -1.5,
+    "lra": 11.0,
+    "pronunciationMap": {
+      "ETF": "E T F",
+      "BTC": "B T C",
+      "ETH": "E T H",
+      "CPI": "C P I",
+      "FOMC": "F O M C"
+    }
+  },
+  "sources": [
+    {
+      "id": "coindesk-rss",
+      "type": "rss_feed",
+      "enabled": true,
+      "weight": 1.0,
+      "config": {
+        "url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+        "category": "Crypto",
+        "limit": 15
+      }
+    },
+    {
+      "id": "custom-notes",
+      "type": "json_items",
+      "enabled": false,
+      "weight": 1.1,
+      "config": {
+        "path": "./content/custom-macro-items.json"
+      }
+    }
+  ]
+}

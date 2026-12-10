@@ -1,0 +1,15 @@
+[project]
+name = "mxhan-podcast"
+version = "0.1.0"
+description = "Configurable source-to-podcast production framework for mxhan.com (Phase 1: audio-only, Phase 2: inline video broadcast)"
+requires-python = ">=3.11"
+dependencies = [
+    "edge-tts>=7.0.0",
+]
+
+[project.scripts]
+mxhan-podcast = "podcast_studio.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

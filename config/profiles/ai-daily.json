@@ -1,0 +1,103 @@
+{
+  "profileId": "ai-daily",
+  "show": {
+    "title": "MXHan AI 日播",
+    "subtitle": "每天 10–15 分钟，把当天最值得关心的 AI 与开源项目讲清楚",
+    "hostName": "大雄早报主播",
+    "language": "zh-CN",
+    "siteBaseUrl": "https://mxhan.com/podcast",
+    "mode": "audio-only"
+  },
+  "interests": {
+    "domain": "AI 与软件工程",
+    "focusKeywords": [
+      "Agent", "Coding", "Codex", "Claude", "Gemini", "MCP", "Skill", "Spec",
+      "Memory", "CLI", "开源", "实测", "性能", "安全", "架构", "语音", "模型"
+    ],
+    "boostSources": ["github_daily_deep_dive", "daily_x_primary"],
+    "excludePatterns": ["纯情绪", "转发抽奖", "无实质更新"]
+  },
+  "editorial": {
+    "minItems": 5,
+    "maxItems": 9,
+    "minItemDurationSec": 30,
+    "maxItemDurationSec": 180,
+    "targetTotalDurationSec": 660,
+    "maxTotalDurationSec": 1200,
+    "videoPolicy": {
+      "enabled": false,
+      "minVideos": 1,
+      "maxVideos": 3,
+      "overlapWithAudio": true,
+      "note": "Phase 1 设为 false（纯语音）；Phase 2 置为 true 即可在同一 episode.json 清单上开启 1-3 支交叠视频插播"
+    }
+  },
+  "voice": {
+    "provider": "edge-tts",
+    "defaultVoice": "zh-CN-YunyangNeural",
+    "rate": "+4%",
+    "pitch": "+0Hz",
+    "speakers": {
+      "host": {
+        "voice": "zh-CN-YunyangNeural",
+        "rate": "+4%",
+        "pitch": "+0Hz"
+      },
+      "cohost": {
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "+3%",
+        "pitch": "+0Hz"
+      }
+    },
+    "targetLufs": -16.0,
+    "truePeakDb": -1.5,
+    "lra": 11.0,
+    "pronunciationMap": {
+      "OpenSpec": "Open Spec",
+      "OpenClaw": "Open Claw",
+      "OpenCode": "Open Code",
+      "Hindsight": "Hindsight",
+      "Codex": "Codex",
+      "Bun": "Bun",
+      "AOT": "A O T",
+      "CLI": "C L I",
+      "MCP": "M C P",
+      "CAD": "C A D",
+      "Agent": "Agent",
+      "GitHub": "GitHub",
+      "Workspace": "Workspace",
+      "Gemini": "Gemini",
+      "Claude Code": "Claude Code",
+      "ElevenAI": "Eleven A I",
+      "ElevenLabs": "Eleven Labs",
+      "MiMiMo": "MiMiMo",
+      "vLLM": "v L L M",
+      "FTS5": "F T S 5",
+      "CI": "C I",
+      "PR": "P R",
+      "RFC": "R F C"
+    }
+  },
+  "sources": [
+    {
+      "id": "daily-x-local",
+      "type": "xreport_daily_x",
+      "enabled": true,
+      "weight": 1.0,
+      "config": {
+        "editionsDir": "/Users/mengxionghan/workspace/xreport-magazine/content/editions",
+        "mediaFile": "/Users/mengxionghan/workspace/xreport-magazine/content/media.json"
+      }
+    },
+    {
+      "id": "github-daily-local",
+      "type": "xreport_github_managed",
+      "enabled": true,
+      "weight": 1.2,
+      "config": {
+        "editionsDir": "/Users/mengxionghan/workspace/xreport-magazine/content/github-managed/content/editions",
+        "videosFile": "/Users/mengxionghan/workspace/xreport-magazine/content/github-videos.json"
+      }
+    }
+  ]
+}

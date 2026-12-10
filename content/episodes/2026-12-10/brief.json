@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 1,
+  "profileId": "ai-daily",
+  "date": "2026-12-10",
+  "generatedAt": "2026-12-10T08:51:18.367935+00:00",
+  "show": {
+    "title": "MXHan AI 日播",
+    "subtitle": "每天 10–15 分钟，把当天最值得关心的 AI 与开源项目讲清楚",
+    "hostName": "大雄早报主播",
+    "language": "zh-CN",
+    "siteBaseUrl": "https://mxhan.com/podcast",
+    "mode": "audio-only"
+  },
+  "editorial": {
+    "minItems": 5,
+    "maxItems": 9,
+    "minItemDurationSec": 30,
+    "maxItemDurationSec": 180,
+    "targetTotalDurationSec": 660,
+    "maxTotalDurationSec": 1200,
+    "videoPolicy": {
+      "enabled": false,
+      "minVideos": 1,
+      "maxVideos": 3,
+      "overlapWithAudio": true,
+      "note": "Phase 1 设为 false（纯语音）；Phase 2 置为 true 即可在同一 episode.json 清单上开启 1-3 支交叠视频插播"
+    }
+  },
+  "candidateCount": 30,
+  "selectedCount": 9,
+  "selected": [
+    {
+      "id": "gh:fission-ai/openspec",
+      "source_id": "github-daily-local",
+      "source_type": "xreport_github_managed",
+      "edition_date": "2026-12-10",
+      "title": "OpenSpec（v2.3.0，TS 日榜第 11）：让 AI 编码前先对齐 Markdown 规范，实测 12/12 全过且 7ms 拦下违规需求",
+      "summary": "唯一深测：固定安装 npm `@fission-ai/openspec@2.3.0`（上游 tag v2.3.0，commit 4c2da48f，MIT 协议，76,788★，今日 TS 日榜第 11、+85★），在 macOS 27.2.1 arm64 / Node v26.9.0 独立隔离目录跑通 12 项端到端 CLI 实测（12/12 PASS，总耗时 1,184.59ms）。实测证实 `init --tools codex,claude,antigravity` 217ms 同步生成 7 项项目级 Skill；`new change → status → instructions → validate --strict → archive` 闭环自动合并主规范至 `openspec/specs/`；负向用例 7ms 精准拦截缺少 `SHALL/MUST` 与 `Scenario` 的违规规范（exit 1）；同时定位出 CLI 合并已进入 maintenance mode 等 3 处落地边界。",
+      "category": "GitHub 开源深测",
+      "why_it_matters": "OpenSpec v2.3.0 把“先写规范再写代码”落成了毫秒级、零云端依赖的 Git 原生 CLI，实测 12/12 全过且自带 `--json` 与 `--strict` 门禁，非常适合大雄引入到日常全栈与数据分析仓库中，把 Codex、Claude Code 与 Antigravity 的需求对齐和 PR 门禁统一起来。建议先在一个活跃项目试跑 `openspec init --tools codex,claude,antigravity --scope project`，再把 `openspec validate --all --strict --json` 接入 CI 预检。",
+      "details": "OpenSpec（MIT 协议，76,788★，今日 GitHub TypeScript 日榜第 11、+85★，npm 实发与上游 tag 均为 v2.3.0）是一套面向 AI 编码助手的轻量级规范驱动开发（Spec-Driven Development, SDD）框架。日常让 Codex、Claude Code 或 Antigravity 在存量代码库（brownfield）上改功能时，最容易出现“AI 直接开写代码、漏掉边界条件、改完后架构与需求文档双双失真”的问题。OpenSpec 用纯 Markdown 约定 `proposal.md → specs/ → design.md → tasks.md` 四类产物与 `ADDED/MODIFIED/REMOVED` 增量规范，要求先对齐规范再编码，变更完成后归档并自动合并回主规范库，让规范成为人和多款 AI Agent 共享的单一事实源。\n\n两项负向边界测试全部通过：① 构造缺少 `SHALL/MUST` 关键词与 `Scenario` 场景块的模糊规范 `bad-spec-check`，运行 `validate --strict --json` 耗时 83.93ms（内部 7ms）严格返回 `exit 1`，输出分层诊断——缺 `SHALL/MUST` 为 `WARNING`（RFC 2119 建议），缺 `Scenario` 为 `ERROR`（直接阻断）；② 传入非法子命令 `openspec nonexistent-subcmd` 耗时 37.92ms 返回 `exit 1`。同时定位出 3 处工程落地必知边界：① `codex` 与 `antigravity` 共用 `.agents/skills/`，而 `claude` 额外镜像 `.claude/skills/`，多工具仓库升级规则时建议用 `openspec update` 统一刷新；② `archive --help` 明确提示 CLI 的确定性 Spec 合并已进入 maintenance mode（见 Issue #2033），官方推荐在日常编码 Agent 会话里用 archive skill 完成合并；③ `--strict` 门禁默认仅对英文 RFC 2119 关键词做 `WARNING` 提示，中文团队若要在 CI 强制拦截，需搭配自定义 schema 或 `--archived` 预提交校验。\n\nOpenSpec v2.3.0 把“先写规范再写代码”落成了毫秒级、零云端依赖的 Git 原生 CLI，实测 12/12 全过且自带 `--json` 与 `--strict` 门禁，非常适合大雄引入到日常全栈与数据分析仓库中，把 Codex、Claude Code 与 Antigravity 的需求对齐和 PR 门禁统一起来。建议先在一个活跃项目试跑 `openspec init --tools codex,claude,antigravity --scope project`，再把 `openspec validate --all --strict --json` 接入 CI 预检。",
+      "source_label": "GitHub · fission-ai/openspec",
+      "source_url": "https://github.com/fission-ai/openspec",
+      "published_at": "2026-12-10",
+      "tags": [
+        "GitHub",
+        "开源",
+        "实测通过"
+      ],
+      "metrics": {
+        "repo": "fission-ai/openspec",
+        "version": "2.3.0",
+        "tested": true,
+        "stars": 76821,
+        "dailyStarIncrease": 85,
+        "sourceWeight": 1.2
+      },
+      "verified": true,
+      "is_deep_dive": true,
+      "video": {
+        "url": "/github/media/videos/593f1b9d73d0e35a5a9aecf731b015ab090f1fd11c68725f0591f08d591659d5.mp4",
+        "poster_url": "/github/media/videos/36864e70edc46505c9820e6448e7abac8be62e06f10d3fbc00a302bf4782dd64.png",
+        "duration_sec": 75.504,
+        "summary": "本期唯一深测项目（MIT，76,788 ★，TS 日榜第 11，12/12 实测全过）：在 macOS arm64 / Node v26.9.0 隔离目录跑通 12 项端到端 CLI 实测（总耗时 1,184.59ms），217ms 同步为 Codex/Claude/Antigravity 生成 7 项 Skill，7ms 严格门禁拦截缺 SHALL/MUST 与 Scenario 的违规规范，archive 自动合并 605B 主规范。",
+        "sha256": "593f1b9d73d0e35a5a9aecf731b015ab090f1fd11c68725f0591f08d591659d5"
+      },
+      "score": 36.5,
+      "score_reasons": [
+        "deep_dive_or_lead",
+        "hands_on_verified",
+        "has_video_candidate",
+        "keywords(codex,claude,skill,spec)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130698932653363576",
+      "source_id": "daily-x-local",
+      "source_type": "xreport_daily_x",
+      "edition_date": "2026-12-10",
+      "title": "OpenAI 联合马自达发布 Astra 汽车工程研究：Codex 驱动现有 CAD/仿真工具自动迭代降阻与碰撞吸能设计",
+      "summary": "OpenAI (@OpenAI) 公布与马自达 (@Mazda_PR) 的联合工程研究成果（`openai.com/index/mazda-openai-automotive-design-astra/`）并附仿真演示视频：让 Codex 中的 **Astra** 直接调用马自达工程师日常使用的 CAD 建模、网格划分（meshing）与物理仿真工具链，自主探索更广范围的车身部件结构方案，在保持原有整车造型特征的前提下优化空气动力学风阻并提升碰撞吸能表现。",
+      "category": "英文圈 · 工业工程 Agent 与仿真闭环",
+      "why_it_matters": "把 Coding Agent 的边界从纯软件代码推进到“调用工业仿真工具 + 闭环评估物理指标 + 迭代设计参数”的实体工程工作流，对理解复杂多步工具调用与仿真驱动优化（Simulation-in-the-loop）具有极高参考价值。",
+      "details": "已核对 @OpenAI 原帖全文、官方研究文章链接与原生演示视频（5,174 赞/476 转发，采集时快照），并核对同线程中关于代理学习历史仿真加速评估的补充说明。",
+      "source_label": "OpenAI (@OpenAI)",
+      "source_url": "https://x.com/OpenAI/status/2130698932653363576",
+      "published_at": "2026-12-10T00:19:46+08:00",
+      "tags": [
+        "英文圈 · 工业工程 Agent 与仿真闭环",
+        "primary"
+      ],
+      "metrics": {
+        "attribution": "primary",
+        "selectionBasis": "主打推荐。当日英文圈高热一手官方工程研究，附完整原生仿真演示视频，清晰展现 Coding Agent 接入专业工业软件闭环的真实范式。",
+        "sourceWeight": 1.0
+      },
+      "verified": true,
+      "is_deep_dive": true,
+      "video": null,
+      "score": 26.6,
+      "score_reasons": [
+        "deep_dive_or_lead",
+        "primary_source",
+        "keywords(agent,coding,codex)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "gh:hindsightai/hindsight",
+      "source_id": "github-daily-local",
+      "source_type": "xreport_github_managed",
+      "edition_date": "2026-12-10",
+      "title": "Hindsight：6.8 万星今日暴涨 +1,573★，会持续学习的开源 Agent 长期记忆引擎",
+      "summary": "Hindsight（MIT 协议，68,333★，今日 GitHub 总日榜第 4、Python 日榜第 3、单日暴涨 +1,573★，最新 v1.3.1）是 Hindsight AI（原 Vectorize）开源的 Agent 长期记忆系统，主打让智能体在跨会话交互中“持续学习”，而不仅仅是检索历史聊天记录。 传统 RAG 或普通知识图谱记忆方案容易出现上下文碎片化、旧结论覆盖不及时以及多轮偏好漂移问题，导致 Agent 每次重启都像“失忆”，很难把历史经验沉淀为稳定的心智模型与决策依据。",
+      "category": "GitHub 热门项目",
+      "why_it_matters": "单日暴涨 +1,573★ 且 MIT 协议开放全栈源码与 MCP 入口，是目前开源 Agent 记忆赛道热度与工程完整度双高的标杆项目，值得列入深度关注清单。",
+      "details": "Hindsight（MIT 协议，68,333★，今日 GitHub 总日榜第 4、Python 日榜第 3、单日暴涨 +1,573★，最新 v1.3.1）是 Hindsight AI（原 Vectorize）开源的 Agent 长期记忆系统，主打让智能体在跨会话交互中“持续学习”，而不仅仅是检索历史聊天记录。\n\n传统 RAG 或普通知识图谱记忆方案容易出现上下文碎片化、旧结论覆盖不及时以及多轮偏好漂移问题，导致 Agent 每次重启都像“失忆”，很难把历史经验沉淀为稳定的心智模型与决策依据。\n\n围绕 retain（留存）、recall（召回）、reflect（反思）三大核心原语构建，支持 Observations、Mental Models 与 Memory Banks 分层组织；官方披露在 LongMemEval 基准取得 SOTA 并经弗吉尼亚理工合作复现；提供 Python 嵌入式模式（免独立服务）、独立 Server、2 行代码 LLM Wrapper 及 MCP Server。\n\n资料介绍，本期未本地安装或实测。LongMemEval 基准成绩来自官方与合作机构公开页面，具体到个人中文多轮场景的延迟与 Token 消耗仍需实测验证。\n\n单日暴涨 +1,573★ 且 MIT 协议开放全栈源码与 MCP 入口，是目前开源 Agent 记忆赛道热度与工程完整度双高的标杆项目，值得列入深度关注清单。",
+      "source_label": "GitHub · hindsightai/hindsight",
+      "source_url": "https://github.com/hindsightai/hindsight",
+      "published_at": "2026-12-10",
+      "tags": [
+        "GitHub",
+        "开源",
+        "资料介绍"
+      ],
+      "metrics": {
+        "repo": "hindsightai/hindsight",
+        "version": null,
+        "tested": false,
+        "stars": 68857,
+        "dailyStarIncrease": 1573,
+        "sourceWeight": 1.2
+      },
+      "verified": true,
+      "is_deep_dive": false,
+      "video": {
+        "url": "/github/media/videos/574eef5d452c0697275e944c39f1ca2d760be389b023e15a9da59956e71dcf03.mp4",
+        "poster_url": "/github/media/videos/df345188aa506292c73077f509b5c8cd30e3653ee28c96e2a778e749cb3eaa2b.png",
+        "duration_sec": 64.932,
+        "summary": "今日 GitHub 总日榜第 4、Python 日榜第 3（68,333 ★，今日暴涨 +1,573★，MIT，v1.3.1）：围绕 retain / recall / reflect 与心智模型构建的开源 Agent 长期记忆系统，支持 Python 嵌入式、LLM Wrapper 与 MCP Server（资料介绍，未实测）。",
+        "sha256": "574eef5d452c0697275e944c39f1ca2d760be389b023e15a9da59956e71dcf03"
+      },
+      "score": 26.3,
+      "score_reasons": [
+        "has_video_candidate",
+        "trending_+1573_stars",
+        "keywords(agent,mcp,开源,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "gh:purpledoubled/locally-uncensored",
+      "source_id": "github-daily-local",
+      "source_type": "xreport_github_managed",
+      "edition_date": "2026-12-10",
+      "title": "Locally Uncensored：今日 +504★，零终端零 Docker 的全能本地桌面 AI 工作室",
+      "summary": "Locally Uncensored（AGPL-3.0 协议，6,301★，今日 GitHub 总日榜第 7、TS 日榜第 2、单日 +504★，最新 v3.1.6）是一款跨平台本地桌面 AI 一体化工作室，把对话、图像生成、视频生成和带 Diff 预览的编码 Agent 塞进同一个免配置桌面应用。 想在个人电脑上同时体验本地大模型对话、生图、生视频和本地编码助手时，通常要折腾 Ollama、ComfyUI、Docker 和一堆 YAML 配置，普通用户与非专职运维开发者上手门槛极高。",
+      "category": "GitHub 热门项目",
+      "why_it_matters": "单日 +504★ 冲上总榜第 7，精准命中“不想配环境但想本地全能跑 AI”的大众与开发者痛点，产品化封装思路值得全栈开发者借鉴。",
+      "details": "Locally Uncensored（AGPL-3.0 协议，6,301★，今日 GitHub 总日榜第 7、TS 日榜第 2、单日 +504★，最新 v3.1.6）是一款跨平台本地桌面 AI 一体化工作室，把对话、图像生成、视频生成和带 Diff 预览的编码 Agent 塞进同一个免配置桌面应用。\n\n想在个人电脑上同时体验本地大模型对话、生图、生视频和本地编码助手时，通常要折腾 Ollama、ComfyUI、Docker 和一堆 YAML 配置，普通用户与非专职运维开发者上手门槛极高。\n\n开箱提供 Windows（exe/msi）、macOS Apple Silicon（dmg Beta）、Linux（AppImage/deb/rpm）及 Android 安装包；本地模式零账号、零终端、零 Docker；内置聊天、图/视频画廊、先看 Diff 再落盘的编码 Agent 模式，算力不足时还可选切换云端 GPU。\n\n资料介绍，本期未本地安装或实测。macOS Apple Silicon 版本目前官方标注为 Beta，且本地视频模型对内存/显存要求较高（12GB+），具体兼容性未实机验证。\n\n单日 +504★ 冲上总榜第 7，精准命中“不想配环境但想本地全能跑 AI”的大众与开发者痛点，产品化封装思路值得全栈开发者借鉴。",
+      "source_label": "GitHub · purpledoubled/locally-uncensored",
+      "source_url": "https://github.com/purpledoubled/locally-uncensored",
+      "published_at": "2026-12-10",
+      "tags": [
+        "GitHub",
+        "开源",
+        "资料介绍"
+      ],
+      "metrics": {
+        "repo": "purpledoubled/locally-uncensored",
+        "version": null,
+        "tested": false,
+        "stars": 6700,
+        "dailyStarIncrease": 504,
+        "sourceWeight": 1.2
+      },
+      "verified": true,
+      "is_deep_dive": false,
+      "video": {
+        "url": "/github/media/videos/c0537cc89f515c8dcbc62ee587c6434494bc6e26700f95e72bd82a3a6eda738b.mp4",
+        "poster_url": "/github/media/videos/48b714e63448ad8a7d44778c8a4c44b3868f9d1edb1b5276dd30f2b551348253.png",
+        "duration_sec": 68.028,
+        "summary": "今日 GitHub 总日榜第 7、TS 日榜第 2（6,301 ★，今日 +504★，AGPL-3.0，v3.1.6）：集对话、图像生成、视频生成与先看 Diff 再改代码的编码 Agent 于一身的跨平台本地 AI 桌面应用，提供 Apple Silicon Beta 安装包（资料介绍，未实测）。",
+        "sha256": "c0537cc89f515c8dcbc62ee587c6434494bc6e26700f95e72bd82a3a6eda738b"
+      },
+      "score": 21.78,
+      "score_reasons": [
+        "has_video_candidate",
+        "trending_+504_stars",
+        "keywords(agent,开源,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "gh:ahmedkhaleel2004/gitdiagram",
+      "source_id": "github-daily-local",
+      "source_type": "xreport_github_managed",
+      "edition_date": "2026-12-10",
+      "title": "GitDiagram：1.9 万星今日 +244★，改一个词把任意 GitHub 仓库变交互架构图 + 远程 MCP",
+      "summary": "GitDiagram（MIT 协议，19,575★，今日 GitHub TypeScript 日榜第 4、单日 +244★）是一款代码库可视化与解说工具：把任意 GitHub 仓库链接里的 `hub` 替换成 `diagram`，即可生成可点击跳转源码的交互式架构图和一分钟语音解说视频。 接手陌生开源项目或评审大型仓库时，从零翻目录树和入口文件非常耗时；让编码 Agent 每次自己全仓扫描又极费 Token。",
+      "category": "GitHub 热门项目",
+      "why_it_matters": "单日 +244★ 冲进 TS 日榜前 4，把“读源码先看图”做成了极简 URL 交互 + 免 Key 远程 MCP，拿来给日常开源学习提速几乎零门槛。",
+      "details": "GitDiagram（MIT 协议，19,575★，今日 GitHub TypeScript 日榜第 4、单日 +244★）是一款代码库可视化与解说工具：把任意 GitHub 仓库链接里的 `hub` 替换成 `diagram`，即可生成可点击跳转源码的交互式架构图和一分钟语音解说视频。\n\n接手陌生开源项目或评审大型仓库时，从零翻目录树和入口文件非常耗时；让编码 Agent 每次自己全仓扫描又极费 Token。\n\n支持公有仓库免登录查看、私有仓库填 GitHub Token 解析；点击架构图任意组件直达对应源码目录；导出 PNG 或 Mermaid 源码；最大亮点是提供免 Key 远程 MCP Server（`https://gitdiagram.com/mcp`）及 Markdown 版架构图（`gitdiagram.com/owner/repo.md`），可直接配进 Claude Code、Codex、Cursor 和 Copilot CLI。\n\n资料介绍，本期未本地安装或实测。AI 生成的架构图可能存在遗漏隐式依赖或与最新 commit 滞后的情况，关键模块仍须以真实源码为准；使用私有仓库需注意 Token 权限最小化。\n\n单日 +244★ 冲进 TS 日榜前 4，把“读源码先看图”做成了极简 URL 交互 + 免 Key 远程 MCP，拿来给日常开源学习提速几乎零门槛。",
+      "source_label": "GitHub · ahmedkhaleel2004/gitdiagram",
+      "source_url": "https://github.com/ahmedkhaleel2004/gitdiagram",
+      "published_at": "2026-12-10",
+      "tags": [
+        "GitHub",
+        "开源",
+        "资料介绍"
+      ],
+      "metrics": {
+        "repo": "ahmedkhaleel2004/gitdiagram",
+        "version": null,
+        "tested": false,
+        "stars": null,
+        "dailyStarIncrease": null,
+        "sourceWeight": 1.2
+      },
+      "verified": true,
+      "is_deep_dive": false,
+      "video": null,
+      "score": 20.0,
+      "score_reasons": [
+        "keywords(agent,mcp,开源,架构)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130719641378984201",
+      "source_id": "daily-x-local",
+      "source_type": "xreport_daily_x",
+      "edition_date": "2026-12-10",
+      "title": "OpenAI Developers 展示 Codex + M5Stack 硬件黑客松成果：一下午将创意变为可运行软硬件原型",
+      "summary": "OpenAI Developers (@OpenAIDevs) 发布实拍演示视频，展示开发者在一个下午内使用 **Codex** 搭配基于 **M5Stack** 的定制硬件入门套件，从零编写嵌入式固件、交互界面与联调脚本，快速做出多个实际可运行的物联网与实体交互硬件原型。",
+      "category": "英文圈 · AI 编程与嵌入式硬件原型",
+      "why_it_matters": "直观验证了 Coding Agent 对嵌入式/硬件原型开发的降门槛效应：全栈开发者无需精通底层硬件驱动细节，也能借助 Codex 配合 M5Stack 等模块化套件在几小时内打通“传感器/屏幕 + 本地逻辑 + 语音/网络”闭环。",
+      "details": "已核对 @OpenAIDevs 原帖全文与实拍原型合集视频（330 赞/30 转发，采集时快照）。",
+      "source_label": "OpenAI Developers (@OpenAIDevs)",
+      "source_url": "https://x.com/OpenAIDevs/status/2130719641378984201",
+      "published_at": "2026-12-10T01:42:04+08:00",
+      "tags": [
+        "英文圈 · AI 编程与嵌入式硬件原型",
+        "primary"
+      ],
+      "metrics": {
+        "attribution": "primary",
+        "selectionBasis": "固定官方账号一手实拍视频，兼具动手趣味性与全栈跨界硬件原型开发启发。",
+        "sourceWeight": 1.0
+      },
+      "verified": true,
+      "is_deep_dive": false,
+      "video": null,
+      "score": 19.8,
+      "score_reasons": [
+        "primary_source",
+        "keywords(agent,coding,codex,语音)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "gh:genspark-ai/genoffice",
+      "source_id": "github-daily-local",
+      "source_type": "xreport_github_managed",
+      "edition_date": "2026-12-10",
+      "title": "GenOffice：今日 +260★，原生读写 Word/Excel/PPT 且带可审计 AI 的开源办公套件",
+      "summary": "GenOffice（Apache-2.0 协议，13,769★，今日 GitHub TypeScript 日榜第 17、单日 +260★，最新 v0.14.625）是全功能开源 AI Office 套件，支持在 macOS、Windows 与 Linux 本地直接编辑原生 `.docx`、`.xlsx`、`.pptx`、PDF、Markdown 和 HTML，并内嵌 AI 代理、CLI 与 MCP Server。 日常让大模型帮改 Word 报告或 Excel 报表时，经常要把内容复制进聊天框再贴回文档，极易丢失原排版、公式被覆写成死数字，且很难逐条审查 AI 到底改动了哪几处。",
+      "category": "GitHub 热门项目",
+      "why_it_matters": "1.37 万星 + Apache-2.0 许可 + 原生 OOXML 修订与 MCP 支持，把“AI 改文档”从聊天框真正推进到可审计、可自动化的本地办公流。",
+      "details": "GenOffice（Apache-2.0 协议，13,769★，今日 GitHub TypeScript 日榜第 17、单日 +260★，最新 v0.14.625）是全功能开源 AI Office 套件，支持在 macOS、Windows 与 Linux 本地直接编辑原生 `.docx`、`.xlsx`、`.pptx`、PDF、Markdown 和 HTML，并内嵌 AI 代理、CLI 与 MCP Server。\n\n日常让大模型帮改 Word 报告或 Excel 报表时，经常要把内容复制进聊天框再贴回文档，极易丢失原排版、公式被覆写成死数字，且很难逐条审查 AI 到底改动了哪几处。\n\n主打字节级保真（仅重写改动部分，其余格式原样保留）、可审查 AI 编辑（修订模式 + Diff 一键回滚）、Excel 写入真实活公式而非纯数值、隐私占位遮罩（对应用内 AI 隐藏敏感选区/单元格）；本地离线完成 PDF 转 Office 等格式转换，并提供 `genoffice` CLI 与 MCP 接口。\n\n资料介绍，本期未本地安装或实测。尚处 v0.14.x 快速迭代期，复杂宏、透视表与超大型 Office 文档的字节保真度需实际样本验证。\n\n1.37 万星 + Apache-2.0 许可 + 原生 OOXML 修订与 MCP 支持，把“AI 改文档”从聊天框真正推进到可审计、可自动化的本地办公流。",
+      "source_label": "GitHub · genspark-ai/genoffice",
+      "source_url": "https://github.com/genspark-ai/genoffice",
+      "published_at": "2026-12-10",
+      "tags": [
+        "GitHub",
+        "开源",
+        "资料介绍"
+      ],
+      "metrics": {
+        "repo": "genspark-ai/genoffice",
+        "version": null,
+        "tested": false,
+        "stars": null,
+        "dailyStarIncrease": null,
+        "sourceWeight": 1.2
+      },
+      "verified": true,
+      "is_deep_dive": false,
+      "video": null,
+      "score": 18.8,
+      "score_reasons": [
+        "keywords(mcp,cli,开源,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "gh:openai/codex-security",
+      "source_id": "github-daily-local",
+      "source_type": "xreport_github_managed",
+      "edition_date": "2026-12-10",
+      "title": "Codex Security：OpenAI 官方开源安全扫描 CLI 与 TS SDK，自动找洞、验洞并出补丁",
+      "summary": "Codex Security（Apache-2.0 协议，14,644★，今日 GitHub TypeScript 日榜第 16、单日 +20★，最新 npm-v0.12.1）是 OpenAI 官方开源的 `@openai/codex-security` 命令行工具与 TypeScript SDK，用于对代码库或 Git 变更执行自动化漏洞发现、验证、补丁生成与修复复核。 传统静态安全扫描器（SAST）误报率极高，开发者每天在海量告警里人工排雷；而在高频 AI 产码与日均大量 PR 的节奏下，缺少能真正验证漏洞可利用性并直接给修复补丁的自动化防线。",
+      "category": "GitHub 热门项目",
+      "why_it_matters": "1.46 万星的 OpenAI 官方安全治理工具链，把“扫描 → 验证 → 出补丁 → 复核”闭环做成了标准 CLI 与 TS SDK，是搭建自动化 PR 安全门禁的一手参考。",
+      "details": "Codex Security（Apache-2.0 协议，14,644★，今日 GitHub TypeScript 日榜第 16、单日 +20★，最新 npm-v0.12.1）是 OpenAI 官方开源的 `@openai/codex-security` 命令行工具与 TypeScript SDK，用于对代码库或 Git 变更执行自动化漏洞发现、验证、补丁生成与修复复核。\n\n传统静态安全扫描器（SAST）误报率极高，开发者每天在海量告警里人工排雷；而在高频 AI 产码与日均大量 PR 的节奏下，缺少能真正验证漏洞可利用性并直接给修复补丁的自动化防线。\n\n支持按目录、排除路径或 `cs scan . --diff origin/main` 增量扫描 Git 变更；支持 Standard 与 Deep 深度去重扫描；可起草 `SECURITY.md` 与威胁模型、导出 SARIF/JSON/CSV、对接 Linear/Jira/GitHub Actions，并能导入第三方扫描器结果做二次验证。\n\n资料介绍，本期未本地安装或实测。属于 AI 驱动的深度安全审计，运行耗时与费用受仓库规模和扫描模式影响，且官方声明高阶网络能力受限于特定准入计划。\n\n1.46 万星的 OpenAI 官方安全治理工具链，把“扫描 → 验证 → 出补丁 → 复核”闭环做成了标准 CLI 与 TS SDK，是搭建自动化 PR 安全门禁的一手参考。",
+      "source_label": "GitHub · openai/codex-security",
+      "source_url": "https://github.com/openai/codex-security",
+      "published_at": "2026-12-10",
+      "tags": [
+        "GitHub",
+        "开源",
+        "资料介绍"
+      ],
+      "metrics": {
+        "repo": "openai/codex-security",
+        "version": null,
+        "tested": false,
+        "stars": null,
+        "dailyStarIncrease": null,
+        "sourceWeight": 1.2
+      },
+      "verified": true,
+      "is_deep_dive": false,
+      "video": null,
+      "score": 18.8,
+      "score_reasons": [
+        "keywords(codex,cli,开源,安全)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130478722558153177",
+      "source_id": "daily-x-local",
+      "source_type": "xreport_daily_x",
+      "edition_date": "2026-12-10",
+      "title": "vLLM 公布 NVIDIA Rubin NVL72 实测：运行 2.8 万亿参数 Kimi K3.1 Pro 相比 GB300 每美元 Token 吞吐提升 2–5 倍",
+      "summary": "vLLM 官方 (@vllm_project) 确认与 NVIDIA、Inferact、Red Hat AI 联合完成的基准实测结果：在 2.8 万亿参数的 **Kimi K3.1 Pro** 模型上，基于 **Rubin NVL72** 运行 vLLM 相比已高度优化的 GB300 NVL72 实现了 **2x–5x 的每美元 Token 吞吐提升**。vLLM 指出，这一跨越不仅来自硬件换代，更依赖并行切分策略重构、推理引擎协同优化与逼近硬件极限的专用 Kernel，并预告即将发布深度技术解析博客。",
+      "category": "英文圈 · 大模型推理硬件与引擎协同优化",
+      "why_it_matters": "直接反映新一代推理硬件（Rubin）与开源推理引擎（vLLM）软硬协同对万亿级 MoE 模型推理经济学的影响，帮助开发者理解超大规模模型单位 Token 成本持续跳水的底层工程驱动力。",
+      "details": "已核对 @vllm_project 原帖、合作方致谢及引用 @SemiAnalysis_ 原帖性能曲线图（108 赞/14 转发，采集时快照）。具体测试吞吐曲线以 SemiAnalysis 公开图表为准。",
+      "source_label": "vLLM (@vllm_project)",
+      "source_url": "https://x.com/vllm_project/status/2130478722558153177",
+      "published_at": "2026-12-09T09:44:44+08:00",
+      "tags": [
+        "英文圈 · 大模型推理硬件与引擎协同优化",
+        "primary"
+      ],
+      "metrics": {
+        "attribution": "primary",
+        "selectionBasis": "开源推理基础设施标杆 vLLM 一手实测确认，附 SemiAnalysis 性能对比图，硬核呈现新一代推理性价比跃升。",
+        "sourceWeight": 1.0
+      },
+      "verified": true,
+      "is_deep_dive": false,
+      "video": null,
+      "score": 18.6,
+      "score_reasons": [
+        "primary_source",
+        "keywords(开源,实测,模型)",
+        "rich_context"
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "id": "x:2130539342699667668",
+      "title": "Phil Schmid AIE Code 演讲 24 小时破 10 万播放：删掉 90% 的 Agent 外壳代码、仅留 1 个 Bash 工具与 574 Token 系统提示词",
+      "score": 18.6,
+      "reasons": [
+        "primary_source",
+        "keywords(agent,实测,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130695211269623915",
+      "title": "ElevenLabs 发布桌面应用 ElevenAI：支持 90+ 语言实时会议纪要与任意输入框全局语音听写",
+      "score": 18.6,
+      "reasons": [
+        "primary_source",
+        "keywords(开源,语音,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130724278219977095",
+      "title": "LangChain 推出 LangSmith Managed Agents：内置定时调度、记忆、沙箱与权限，零基础设施快速上线持久化 Agent",
+      "score": 18.6,
+      "reasons": [
+        "primary_source",
+        "keywords(agent,memory,架构)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130769873542205743",
+      "title": "OpenAI 发布 ChatGPT 与 Codex 单次查询能耗、耗水与碳排放完整技术报告",
+      "score": 18.6,
+      "reasons": [
+        "primary_source",
+        "keywords(codex,实测,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130539386123026490",
+      "title": "Claude Code 借助 Bun AOT 预编译为原生代码：内存与 CPU 均降 40%、启动提速 20%、包体缩小 22%",
+      "score": 18.0,
+      "reasons": [
+        "keywords(agent,claude,cli,实测)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130710276807053511",
+      "title": "向阳乔木分享 Qwen4 本地模型协作范式：用前沿模型规划 + 本地 Qwen4-35B 高频执行，实现近似“无限额度”体验",
+      "score": 18.0,
+      "reasons": [
+        "keywords(claude,开源,实测,架构)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130714762329612368",
+      "title": "Familiar 发布 27B 全双工语音模型 Familiar-1：无需外挂独立 LLM，边听边说且原生智力持平 GPT-Live-1.1",
+      "score": 18.0,
+      "reasons": [
+        "keywords(agent,开源,实测,语音)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "gh:jamiepine/voicebox",
+      "title": "Voicebox：6.2 万星今日 +276★，提供 OpenAI 兼容 API 的开源本地语音工作室",
+      "score": 17.6,
+      "reasons": [
+        "keywords(agent,开源,语音)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "gh:monid-ai/monid",
+      "title": "Monid：今日 +341★，面向 Agent 工具的“OpenRouter”统一连接器与路由层",
+      "score": 17.6,
+      "reasons": [
+        "keywords(agent,开源,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130790798488994004",
+      "title": "Anthropic Alignment Science 发布实证研究：预训练数据直接诱发模型失对齐，建议前置过滤高风险语料",
+      "score": 17.4,
+      "reasons": [
+        "primary_source",
+        "keywords(安全,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130672324533952620",
+      "title": "小米罗福莉发布 MiMiMo 700B 循环语言模型研究：参数仅增 0.74% 换取等效 +38% 参数表现，Agent 任务省 Token 至多 36%",
+      "score": 16.8,
+      "reasons": [
+        "keywords(agent,开源,架构,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130679144954650857",
+      "title": "南北阁开源 Nanbeige4.3-3B（Apache 2.0）：2.6GB 量化体积登顶 20B 以下开放权重榜，支持 512K 上下文与工具调用",
+      "score": 16.8,
+      "reasons": [
+        "keywords(agent,开源,架构,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130804882898837781",
+      "title": "宝玉详拆 Google AI Ultra 开放 7 款第三方编程工具试点：OpenCode/Amp/Pi/OpenClaw 可直连 Gemini 4 独立月度额度",
+      "score": 16.8,
+      "reasons": [
+        "keywords(agent,coding,gemini,cli)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "gh:thu-maic/openmaic",
+      "title": "OpenMAIC：4.6 万星今日 +289★，清华团队开源的多智能体交互式课堂与学习平台",
+      "score": 16.4,
+      "reasons": [
+        "keywords(agent,开源)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "gh:volcengine/openviking",
+      "title": "OpenViking：4.3 万星字节火山引擎开源，用虚拟文件系统统一管理 Agent 上下文",
+      "score": 16.4,
+      "reasons": [
+        "keywords(agent,开源)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130726177279037717",
+      "title": "宝玉解读 Google Workspace 全面上线 Gemini Agent 与团队 minis：免费自带且可分配独立企业邮箱与零权限沙箱",
+      "score": 15.6,
+      "reasons": [
+        "keywords(agent,gemini,安全)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130763153369895335",
+      "title": "LlamaIndex 在 LlamaParse 推出 Evaluate 一站式评测工具与 ParseBench-2：几分钟量化选出最优文档解析方案",
+      "score": 15.0,
+      "reasons": [
+        "primary_source",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130474293838713039",
+      "title": "神经网络权重基础模型 Theta 亮相：用 5 万个 HF 模型权重训练潜空间，助力小型 CNN 优化步数减少 64.4%",
+      "score": 14.4,
+      "reasons": [
+        "keywords(cli,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130654079282294979",
+      "title": "腾讯发布混元 Hy3D PolyGen 3.0：15 秒直出原生四边面、可控面数与自动拆件的美术级低模",
+      "score": 14.4,
+      "reasons": [
+        "keywords(cli,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130677135992058352",
+      "title": "Meta 开源通用大脑基础模型 Universal Brain Model：基于 10 万小时五类脑信号预训练，包揽 NeuralBench 五项第一",
+      "score": 14.4,
+      "reasons": [
+        "keywords(开源,模型)",
+        "rich_context"
+      ]
+    },
+    {
+      "id": "x:2130595751101354442",
+      "title": "OpenAI 对齐研究披露“更新感知推理（Update-aware Reasoning）”：内部模型在训练中主动拒作弊并要求人类惩罚自己",
+      "score": 13.2,
+      "reasons": [
+        "keywords(模型)",
+        "rich_context"
+      ]
+    }
+  ]
+}

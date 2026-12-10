@@ -1,0 +1,133 @@
+"""Unit tests for configurable profiles, source ingestion, selector, pronunciation, and duration gates."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from podcast_studio.models import SourceItem
+from podcast_studio.pipeline import validate_episode_durations
+from podcast_studio.profile import load_profile
+from podcast_studio.selector import select_candidates
+from podcast_studio.site import build_episode_page, build_root_redirect_and_rss
+from podcast_studio.sources import collect_sources
+from podcast_studio.tts import apply_pronunciation_map
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+class PodcastFrameworkTests(unittest.TestCase):
+    def test_profiles_are_valid(self) -> None:
+        ai_profile = load_profile(REPO_ROOT / "config/profiles/ai-daily.json")
+        self.assertEqual(ai_profile["profileId"], "ai-daily")
+        self.assertEqual(ai_profile["editorial"]["minItemDurationSec"], 30)
+        self.assertEqual(ai_profile["editorial"]["maxItemDurationSec"], 180)
+        self.assertEqual(ai_profile["editorial"]["maxTotalDurationSec"], 1200)
+
+        crypto_profile = load_profile(REPO_ROOT / "config/profiles/crypto-macro.example.json")
+        self.assertEqual(crypto_profile["profileId"], "crypto-macro-example")
+
+    def test_custom_json_source_and_selector_filtering(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            items_file = Path(tmp) / "macro.json"
+            items_file.write_text(
+                json.dumps(
+                    {
+                        "items": [
+                            {
+                                "id": "m1",
+                                "title": "美联储最新利率决议与通胀预期拆解",
+                                "summary": "围绕本次点阵图变化与降息路径，梳理对科技股与债券收益率的实际影响。" * 3,
+                                "whyItMatters": "直接决定未来两个季度美元流动性预期。",
+                                "tags": ["美联储", "利率"],
+                            },
+                            {
+                                "id": "m2",
+                                "title": "某某币十倍喊单空投教程",
+                                "summary": "快冲",
+                            },
+                        ]
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            profile = {
+                "profileId": "macro-test",
+                "interests": {"focusKeywords": ["美联储", "利率"], "excludePatterns": ["喊单", "空投教程"]},
+                "editorial": {"maxItems": 5},
+                "sources": [
+                    {
+                        "id": "local-macro",
+                        "type": "json_items",
+                        "enabled": True,
+                        "weight": 1.0,
+                        "config": {"path": str(items_file)},
+                    }
+                ],
+            }
+            items = collect_sources(profile, "2026-12-10")
+            self.assertEqual(len(items), 2)
+            selected, rejected = select_candidates(items, profile)
+            self.assertEqual([s.id for s in selected], ["m1"])
+            self.assertEqual([r.id for r in rejected], ["m2"])
+            self.assertIn("excluded_by_pattern", rejected[0].score_reasons)
+
+    def test_pronunciation_map_word_boundaries(self) -> None:
+        out = apply_pronunciation_map(
+            "OpenSpec 用 CLI 和 MCP 接入 CI 流程，不会误伤 SPECIAL。",
+            {"OpenSpec": "Open Spec", "CLI": "C L I", "MCP": "M C P", "CI": "C I"},
+        )
+        self.assertIn("Open Spec", out)
+        self.assertIn("C L I", out)
+        self.assertIn("M C P", out)
+        self.assertIn("C I", out)
+        self.assertIn("SPECIAL", out)
+
+    def test_duration_gate_rules(self) -> None:
+        cfg = {"minItemDurationSec": 30, "maxItemDurationSec": 180, "maxTotalDurationSec": 1200}
+        good = [
+            {"id": "intro", "kind": "intro", "durationSec": 25.0},
+            {"id": "t1", "kind": "topic", "durationSec": 65.0},
+            {"id": "t2", "kind": "topic", "durationSec": 140.0},
+        ]
+        self.assertEqual(validate_episode_durations(good, 650.0, cfg), [])
+
+        bad = [
+            {"id": "t_short", "kind": "topic", "durationSec": 22.0},
+            {"id": "t_long", "kind": "topic", "durationSec": 195.0},
+        ]
+        errs = validate_episode_durations(bad, 1250.0, cfg)
+        self.assertEqual(len(errs), 3)
+
+    def test_site_and_rss_generation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site_root = Path(tmp)
+            ep_dir = site_root / "20261210"
+            manifest = {
+                "profileId": "ai-daily",
+                "date": "2026-12-10",
+                "mode": "audio-only",
+                "title": "测试期次",
+                "summary": "测试摘要",
+                "show": {"title": "MXHan AI 日播", "subtitle": "副标题", "language": "zh-CN", "siteBaseUrl": "https://mxhan.com/podcast"},
+                "editorialReport": {"candidateCount": 30, "selectedCount": 1},
+                "audioMetrics": {"totalDurationSec": 620.0, "integratedLufs": "-16.0"},
+                "fullAudio": {"src": "./media/full.mp3", "durationSec": 620.0, "bytes": 123456},
+                "segments": [
+                    {"id": "t1", "kind": "topic", "type": "audio", "title": "话题一", "src": "./media/01.mp3", "durationSec": 60.0, "spokenText": "内容", "cues": []}
+                ],
+            }
+            page = build_episode_page(manifest, ep_dir)
+            self.assertTrue(page.is_file())
+            self.assertIn("测试期次", page.read_text(encoding="utf-8"))
+            build_root_redirect_and_rss([manifest], site_root)
+            self.assertTrue((site_root / "index.html").is_file())
+            rss = (site_root / "feed.xml").read_text(encoding="utf-8")
+            self.assertIn("<enclosure url=\"https://mxhan.com/podcast/20261210/media/full.mp3\"", rss)
+
+
+if __name__ == "__main__":
+    unittest.main()
