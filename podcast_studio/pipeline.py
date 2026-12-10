@@ -109,6 +109,11 @@ def build_episode(
     for d in (raw_dir, norm_dir, stinger_dir, media_dir):
         d.mkdir(parents=True, exist_ok=True)
 
+    # Copy episode visual assets (charts, diagrams, screenshots) if present beside script.json
+    src_assets_dir = script_path.parent / "assets"
+    if src_assets_dir.is_dir():
+        shutil.copytree(src_assets_dir, ep_site_dir / "assets", dirs_exist_ok=True)
+
     intro_stinger = stinger_dir / "intro.mp3"
     section_stinger = stinger_dir / "section.mp3"
     outro_stinger = stinger_dir / "outro.mp3"
@@ -273,6 +278,9 @@ def rebuild_site_from_script(
         raise ValueError("Storyboard validation failed:\n- " + "\n- ".join(sb_errors))
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    src_assets_dir = script_path.parent / "assets"
+    if src_assets_dir.is_dir():
+        shutil.copytree(src_assets_dir, ep_site_dir / "assets", dirs_exist_ok=True)
     script_by_id = {str(s["id"]): s for s in script.get("segments", [])}
     manifest["title"] = script.get("title", manifest["title"])
     manifest["summary"] = script.get("summary", manifest["summary"])

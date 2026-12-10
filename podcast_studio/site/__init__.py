@@ -1,11 +1,12 @@
-"""Interactive courseware podcast player & RSS feed generator for mxhan.com/podcast/.
+"""Clean, cinema-grade multi-scene podcast player & RSS generator for mxhan.com/podcast/.
 
-Renders an Archify + OpenMotion inspired Audio-Driven Courseware Stage:
-- Synchronized interactive animated SVG/HTML canvas (`flow`, `compare`, `matrix`, `checklist`, `metrics`)
-- Beat timeline pills tied to TTS sentence cues (auto-advances with audio + click-to-seek)
-- Node inspector drawer on click/hover for deep reading while listening
-- Dark/light theme toggle (defaults to crisp dark studio canvas like Archify)
-- Seamless Phase 2 inline `<video>` stage support without schema migration
+Design principles:
+- Minimal, uncluttered studio layout: stage -> large synced single-phrase live subtitle -> minimal controls
+- Multi-scene dynamic animations (`hero`, `topics`, `flow`, `compare`, `metrics`, `matrix`, `checklist`, `media`, `callout`)
+  switching smoothly as the host speaks, rather than holding one static diagram
+- Supports real source images/charts (`media` scene) alongside Archify-style vector animations
+- Clean playback bar: Play/Pause, Previous Chapter, Next Chapter, Speed, Timeline (no internal jargon)
+- Optional notes & full transcript tucked neatly below the subtitle/controls
 """
 
 from __future__ import annotations
@@ -37,18 +38,17 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
   </script>
   <style>
     :root {
-      --bg: #0c0f14;
-      --bg-grid: rgba(148, 163, 184, 0.065);
-      --surface: #131822;
-      --surface-2: #192130;
-      --surface-elevated: #1e283b;
-      --fg: #eef2f8;
-      --muted: #93a1b8;
-      --line: rgba(148, 163, 184, 0.16);
-      --line-strong: rgba(148, 163, 184, 0.30);
+      --bg: #0b0e14;
+      --bg-grid: rgba(148, 163, 184, 0.055);
+      --surface: #121722;
+      --surface-2: #18202e;
+      --fg: #f3f6fb;
+      --muted: #8f9db5;
+      --line: rgba(148, 163, 184, 0.14);
+      --line-strong: rgba(148, 163, 184, 0.28);
       --accent: #f97316;
-      --accent-glow: rgba(249, 115, 22, 0.32);
-      --accent-soft: rgba(249, 115, 22, 0.14);
+      --accent-glow: rgba(249, 115, 22, 0.28);
+      --accent-soft: rgba(249, 115, 22, 0.13);
       --blue: #38bdf8;
       --blue-soft: rgba(56, 189, 248, 0.14);
       --green: #34d399;
@@ -57,31 +57,30 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       --amber-soft: rgba(251, 191, 36, 0.14);
       --danger: #fb7185;
       --danger-soft: rgba(251, 113, 133, 0.14);
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
-      --radius: 18px;
+      --shadow: 0 22px 54px rgba(0, 0, 0, 0.44);
+      --radius: 20px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     html[data-theme="light"] {
-      --bg: #f5f3ee;
-      --bg-grid: rgba(30, 41, 59, 0.05);
+      --bg: #f6f4ef;
+      --bg-grid: rgba(30, 41, 59, 0.045);
       --surface: #ffffff;
       --surface-2: #f1eee7;
-      --surface-elevated: #faf8f4;
-      --fg: #181a1f;
-      --muted: #5c6574;
-      --line: rgba(24, 26, 31, 0.11);
-      --line-strong: rgba(24, 26, 31, 0.22);
+      --fg: #16181d;
+      --muted: #646d7b;
+      --line: rgba(22, 24, 29, 0.10);
+      --line-strong: rgba(22, 24, 29, 0.20);
       --accent: #c84b1e;
-      --accent-glow: rgba(200, 75, 30, 0.24);
-      --accent-soft: rgba(200, 75, 30, 0.11);
+      --accent-glow: rgba(200, 75, 30, 0.20);
+      --accent-soft: rgba(200, 75, 30, 0.10);
       --blue: #0284c7;
-      --blue-soft: rgba(2, 132, 199, 0.11);
+      --blue-soft: rgba(2, 132, 199, 0.10);
       --green: #059669;
-      --green-soft: rgba(5, 150, 105, 0.11);
+      --green-soft: rgba(5, 150, 105, 0.10);
       --amber: #b45309;
-      --amber-soft: rgba(180, 83, 9, 0.11);
+      --amber-soft: rgba(180, 83, 9, 0.10);
       --danger: #e11d48;
-      --danger-soft: rgba(225, 29, 72, 0.11);
+      --danger-soft: rgba(225, 29, 72, 0.10);
       --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
     }
 
@@ -91,68 +90,64 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
       background: var(--bg);
       color: var(--fg);
-      line-height: 1.6;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
     .frame {
-      max-width: 1480px;
+      max-width: 1680px;
+      width: min(1680px, 96vw);
       margin: 0 auto;
-      padding: 22px clamp(14px, 2.6vw, 34px) 56px;
+      padding: 18px clamp(14px, 2vw, 28px) 44px;
     }
 
+    /* Compact Header */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 20px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    .brand { display: flex; flex-direction: column; gap: 3px; max-width: 820px; }
-    .brand-eyebrow {
+    .brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -.01em;
+      color: var(--fg);
+    }
+    .brand-date {
       font-family: var(--mono);
-      font-size: 11.5px;
-      letter-spacing: .11em;
-      text-transform: uppercase;
+      font-size: 12px;
       color: var(--accent);
       font-weight: 700;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: clamp(20px, 2.1vw, 27px);
-      letter-spacing: -.02em;
-      line-height: 1.24;
-    }
-    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
-
-    .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      gap: 5px;
+      padding: 5px 11px;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: var(--surface);
-      color: var(--fg);
+      color: var(--muted);
       text-decoration: none;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .pill:hover { border-color: var(--accent); color: var(--accent); }
-    .pill.badge { background: var(--accent-soft); border-color: rgba(249, 115, 22, 0.35); color: var(--accent); cursor: default; }
+    .pill:hover { border-color: var(--accent); color: var(--fg); }
 
+    /* Main 2-column layout — wider visual stage */
     .workspace {
       display: grid;
-      grid-template-columns: minmax(0, 1.62fr) minmax(320px, 0.78fr);
+      grid-template-columns: minmax(0, 1.95fr) minmax(300px, 0.58fr);
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 1040px) {
+    @media (max-width: 1080px) {
       .workspace { grid-template-columns: 1fr; }
     }
 
@@ -164,478 +159,149 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       overflow: hidden;
     }
 
-    .stage-shell { padding: 20px 22px 22px; }
-
-    .stage-header {
+    /* Cinema Stage Card */
+    .stage-card {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+    }
+
+    .stage-top {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 12px;
+      padding: 14px 20px 10px;
     }
-    .meta-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .chapter-title {
+      margin: 0;
+      font-size: clamp(16px, 1.55vw, 20px);
+      font-weight: 700;
+      letter-spacing: -.01em;
+      line-height: 1.32;
+    }
+    .source-link {
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--surface-2);
-      color: var(--muted);
       border: 1px solid var(--line);
     }
-    .tag.live { background: var(--accent-soft); border-color: rgba(249, 115, 22, 0.35); color: var(--accent); }
-    .tag.mono { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; }
+    .source-link:hover { color: var(--blue); border-color: var(--blue); }
 
-    .stage-title {
-      margin: 0 0 14px;
-      font-size: clamp(19px, 1.9vw, 24px);
-      line-height: 1.3;
-      letter-spacing: -.015em;
-    }
-
-    /* ===== Archify / OpenMotion Courseware Canvas ===== */
-    .courseware-frame {
+    /* Visual Animation Canvas */
+    .visual-stage {
       position: relative;
+      margin: 0 18px;
       border-radius: 16px;
-      border: 1px solid var(--line-strong);
+      border: 1px solid var(--line);
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 14% 12%, var(--accent-soft), transparent 42%),
-        radial-gradient(circle at 88% 85%, var(--blue-soft), transparent 45%),
+        radial-gradient(circle at 16% 18%, var(--accent-soft), transparent 44%),
+        radial-gradient(circle at 86% 84%, var(--blue-soft), transparent 46%),
         linear-gradient(var(--bg-grid) 1px, transparent 1px),
         linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-    .canvas-topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--line);
-      background: rgba(15, 23, 42, 0.25);
-      backdrop-filter: blur(8px);
-    }
-    html[data-theme="light"] .canvas-topbar {
-      background: rgba(255, 255, 255, 0.72);
-    }
-    .canvas-eyebrow {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: .09em;
-      text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 700;
-    }
-    .canvas-headline {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--fg);
-      margin-top: 2px;
-    }
-    .canvas-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--muted);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-    }
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65);
-    }
-    .pulse-dot.playing {
-      animation: dotPulse 1.6s infinite;
-    }
-    @keyframes dotPulse {
-      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
-      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-    }
-
-    .canvas-body {
-      min-height: 360px;
-      padding: 16px 18px 14px;
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      min-height: 430px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      position: relative;
+      overflow: hidden;
+      padding: 24px 28px;
     }
 
-    /* Beat Caption Banner */
-    .beat-banner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 16px;
-      border-top: 1px solid var(--line);
-      background: var(--surface-2);
+    .scene-enter {
+      animation: sceneIn 0.42s cubic-bezier(.22, 1, .36, 1) both;
     }
-    .beat-caption-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .beat-pill {
-      flex-shrink: 0;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 7px;
-      background: var(--accent);
-      color: #fff;
-    }
-    .beat-caption {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--fg);
-      transition: opacity .25s ease;
-    }
-    .beat-dots {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .beat-btn {
-      appearance: none;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all .18s ease;
-    }
-    .beat-btn:hover { border-color: var(--accent); color: var(--fg); }
-    .beat-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
+    @keyframes sceneIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Node Inspector Bar */
-    .inspector-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 16px;
-      border-top: 1px dashed var(--line);
-      background: var(--surface);
-      font-size: 13px;
-      color: var(--muted);
-      min-height: 40px;
-    }
-    .inspector-bar strong { color: var(--fg); }
-
-    /* ===== Template 1: Archify Flow SVG ===== */
-    .arch-svg {
-      width: 100%;
-      height: auto;
-      max-height: 365px;
-      display: block;
-      user-select: none;
-    }
-    .arch-edge {
-      fill: none;
-      stroke: var(--line-strong);
-      stroke-width: 2.2;
-      transition: stroke .35s ease, opacity .35s ease, stroke-width .35s ease;
-      opacity: 0.48;
-    }
-    .arch-edge.active {
-      stroke: var(--accent);
-      stroke-width: 3;
-      opacity: 1;
-      stroke-dasharray: 8 6;
-      animation: flowDash 1.05s linear infinite;
-    }
-    @keyframes flowDash {
-      to { stroke-dashoffset: -28; }
-    }
-    .arch-edge-pill {
-      fill: var(--bg);
-      stroke: var(--line);
-      stroke-width: 1;
-      opacity: 0.92;
-      transition: stroke .25s ease;
-    }
-    .arch-edge-pill.active {
-      stroke: var(--accent);
-    }
-    .arch-edge-label {
-      font-size: 11px;
-      font-weight: 600;
-      fill: var(--muted);
-      transition: fill .25s ease, opacity .25s ease;
-      opacity: 0.85;
-    }
-    .arch-edge-label.active { fill: var(--accent); opacity: 1; }
-
-    .arch-node {
-      cursor: pointer;
-      transition: transform .32s cubic-bezier(.22, 1, .36, 1), opacity .32s ease;
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-    .arch-node.dim { opacity: 0.36; }
-    .arch-node.active {
-      opacity: 1;
-      transform: translateY(-3px) scale(1.028);
-    }
-    .arch-node rect.box {
-      fill: var(--surface);
-      stroke: var(--line-strong);
-      stroke-width: 1.6;
-      rx: 13;
-      transition: stroke .3s ease, fill .3s ease, filter .3s ease;
-    }
-    .arch-node.tone-accent rect.stripe { fill: var(--accent); }
-    .arch-node.tone-blue rect.stripe { fill: var(--blue); }
-    .arch-node.tone-green rect.stripe { fill: var(--green); }
-    .arch-node.tone-amber rect.stripe { fill: var(--amber); }
-    .arch-node.tone-danger rect.stripe { fill: var(--danger); }
-    .arch-node.tone-muted rect.stripe { fill: var(--muted); }
-
-    .arch-node.active rect.box {
-      stroke: var(--accent);
-      stroke-width: 2.4;
-      filter: drop-shadow(0 0 14px var(--accent-glow));
-    }
-    .arch-node.selected rect.box {
-      stroke: var(--blue);
-      stroke-width: 2.4;
-    }
-    .arch-node text.n-title {
+    .scene-heading {
       font-size: 13.5px;
       font-weight: 700;
-      fill: var(--fg);
-    }
-    .arch-node text.n-sub {
-      font-size: 11.2px;
-      fill: var(--muted);
+      color: var(--muted);
+      margin: 0 0 14px;
+      letter-spacing: .01em;
     }
 
-    /* ===== Template 2: Compare / Collapse Board ===== */
-    .compare-stage { display: flex; flex-direction: column; gap: 14px; }
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 10px;
+    /* Scene Progress Dots (subtle) */
+    .scene-dots {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      display: flex;
+      gap: 5px;
+      z-index: 3;
     }
-    .kpi-pill {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      transition: transform .25s ease, border-color .25s ease;
+    .s-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--line-strong);
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: width .25s ease, background .25s ease;
     }
-    .kpi-pill .kv {
-      font-family: var(--mono);
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.15;
+    .s-dot.active {
+      width: 22px;
+      background: var(--accent);
     }
-    .kpi-pill .kl { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
-    .kpi-pill.tone-accent .kv { color: var(--accent); }
-    .kpi-pill.tone-green .kv { color: var(--green); }
-    .kpi-pill.tone-blue .kv { color: var(--blue); }
-    .kpi-pill.tone-amber .kv { color: var(--amber); }
-    .kpi-pill.tone-danger .kv { color: var(--danger); }
 
-    .compare-cols {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    @media (max-width: 720px) {
-      .compare-cols { grid-template-columns: 1fr; }
-    }
-    .compare-col {
-      background: var(--surface);
-      border: 1px solid var(--line);
+    /* Live Big Subtitle Band — directly attached below the animation */
+    .subtitle-band {
+      margin: 12px 18px 0;
+      padding: 18px 26px;
       border-radius: 14px;
-      padding: 14px 15px;
-      transition: all .4s cubic-bezier(.22, 1, .36, 1);
-    }
-    .compare-col.focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent), 0 12px 28px var(--accent-glow);
-      transform: translateY(-2px);
-    }
-    .compare-col.collapsed {
-      opacity: 0.42;
-      transform: scale(0.96);
-      filter: grayscale(0.45);
-    }
-    .compare-col.collapsed .c-item {
-      text-decoration: line-through;
-    }
-    .compare-col-head {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      min-height: 78px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      justify-content: center;
+      text-align: center;
     }
-    .compare-col-head h4 { margin: 0; font-size: 14px; }
-    .mini-badge {
-      font-size: 11px;
+    .subtitle-text {
+      font-size: clamp(22px, 2.2vw, 28px);
       font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--muted);
-      white-space: nowrap;
-      flex-shrink: 0;
+      line-height: 1.42;
+      letter-spacing: -.01em;
+      color: var(--fg);
+      max-width: 44ch;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      animation: subFade .22s ease both;
     }
-    .compare-col.before .mini-badge { background: var(--danger-soft); color: var(--danger); }
-    .compare-col.after .mini-badge { background: var(--green-soft); color: var(--green); }
+    @keyframes subFade {
+      from { opacity: 0.35; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-    .c-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .c-item {
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      cursor: pointer;
-      transition: border-color .2s ease;
-    }
-    .c-item:hover { border-color: var(--accent); }
-    .c-item strong { display: block; font-size: 13px; }
-    .c-item span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    /* ===== Template 3: Matrix Grid ===== */
-    .matrix-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 680px) {
-      .matrix-grid { grid-template-columns: 1fr; }
-    }
-    .m-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px 15px;
-      cursor: pointer;
-      transition: all .32s cubic-bezier(.22, 1, .36, 1);
-      position: relative;
-      overflow: hidden;
-    }
-    .m-card::before {
-      content: "";
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 4px;
-      background: var(--line-strong);
-    }
-    .m-card.tone-blue::before { background: var(--blue); }
-    .m-card.tone-green::before { background: var(--green); }
-    .m-card.tone-amber::before { background: var(--amber); }
-    .m-card.tone-danger::before { background: var(--danger); }
-    .m-card.dim { opacity: 0.38; transform: scale(0.985); }
-    .m-card.active {
-      opacity: 1;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent), 0 10px 26px var(--accent-glow);
-      transform: translateY(-2px);
-    }
-    .m-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .m-head h4 { margin: 0; font-size: 14px; }
-    .m-points { margin: 0; padding-left: 16px; font-size: 12.8px; color: var(--muted); }
-    .m-points li { margin: 4px 0; }
-    .m-card.active .m-points { color: var(--fg); }
-
-    /* ===== Template 4: Checklist / Action Cards ===== */
-    .check-stack { display: flex; flex-direction: column; gap: 11px; }
-    .check-row {
-      display: grid;
-      grid-template-columns: 44px minmax(0, 1fr) auto;
-      gap: 12px;
-      align-items: center;
-      padding: 13px 15px;
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      transition: all .32s cubic-bezier(.22, 1, .36, 1);
-      cursor: pointer;
-    }
-    .check-row.dim { opacity: 0.4; }
-    .check-row.active {
-      opacity: 1;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent), 0 10px 24px var(--accent-glow);
-      transform: translateX(4px);
-    }
-    .check-num {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      font-family: var(--mono);
-      font-weight: 800;
-      font-size: 14px;
-      background: var(--surface-2);
-      color: var(--muted);
-    }
-    .check-row.active .check-num { background: var(--accent); color: #fff; }
-    .check-row h4 { margin: 0 0 2px; font-size: 14.5px; }
-    .check-row p { margin: 0; font-size: 12.8px; color: var(--muted); }
-
-    /* ===== Video Stage (Phase 2 ready) ===== */
-    .video-stage {
-      display: none;
-      margin: 0 0 14px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #06080c;
-      aspect-ratio: 16 / 9;
-      border: 1px solid var(--line-strong);
-    }
-    .video-stage.active { display: block; }
-    .video-stage video { width: 100%; height: 100%; display: block; object-fit: contain; }
-
-    /* ===== Player Deck ===== */
-    .player-deck {
-      padding: 15px 17px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 14px;
+    /* Minimal Playback Controls */
+    .player-bar {
+      padding: 14px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .controls-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 9px;
-      margin-bottom: 12px;
+      gap: 8px;
     }
     button.btn {
       appearance: none;
       border: 1px solid var(--line-strong);
-      background: var(--surface);
+      background: var(--surface-2);
       color: var(--fg);
       border-radius: 10px;
       height: 38px;
-      padding: 0 13px;
+      padding: 0 14px;
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
@@ -648,21 +314,20 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      padding: 0 18px;
+      padding: 0 20px;
     }
     button.btn.primary:hover { filter: brightness(1.07); color: #fff; }
     .time-readout {
       margin-left: auto;
       font-family: var(--mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
       font-weight: 600;
     }
     .timeline-bar {
       display: flex;
       gap: 3px;
-      height: 11px;
+      height: 9px;
       border-radius: 999px;
       overflow: hidden;
       cursor: pointer;
@@ -681,245 +346,475 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       background: var(--accent);
     }
     .timeline-seg.done .fill { width: 100%; }
-    .timeline-seg.video-seg .fill { background: var(--green); }
 
-    /* ===== Summary Facts & Transcript ===== */
-    .facts {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      margin: 14px 0 12px;
+    /* Optional collapsible notes & full transcript below controls */
+    .extras {
+      border-top: 1px solid var(--line);
+      padding: 0 18px;
     }
-    .fact-box {
+    .extras details { padding: 11px 0; }
+    .extras summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .extras summary:hover { color: var(--fg); }
+    .extras-body { padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .note-box {
       background: var(--surface-2);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 11px 13px;
+      padding: 10px 12px;
     }
-    .fact-box .k {
-      font-family: var(--mono);
+    .note-box .k {
       font-size: 11px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .06em;
       color: var(--accent);
       margin-bottom: 4px;
     }
-    .fact-box .v { font-size: 13.5px; color: var(--fg); margin: 0; }
-
-    .highlights {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin: 0 0 12px;
-      padding: 0;
-      list-style: none;
-    }
-    .highlights li {
-      font-size: 12px;
-      padding: 3px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--muted);
-    }
-
-    .source-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .source-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--blue);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .source-link:hover { text-decoration: underline; }
-
-    .transcript-details {
-      margin-top: 14px;
-      border-top: 1px solid var(--line);
-      padding-top: 12px;
-    }
-    .transcript-details summary {
-      cursor: pointer;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .note-box .v { font-size: 13px; color: var(--fg); margin: 0; }
     .transcript-body {
-      margin-top: 10px;
-      font-size: 14.5px;
+      font-size: 14px;
       line-height: 1.85;
       color: var(--muted);
     }
     .cue {
-      transition: background .15s, color .15s;
-      border-radius: 5px;
+      border-radius: 4px;
       padding: 1px 3px;
       cursor: pointer;
     }
     .cue:hover { color: var(--fg); background: var(--surface-2); }
-    .cue.active {
+    .cue.active { background: var(--accent-soft); color: var(--fg); font-weight: 600; }
+
+    /* ===== Scene Type Styles ===== */
+
+    /* 1. Hero Scene */
+    .sc-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px 8px;
+    }
+    .hero-top { display: flex; align-items: center; gap: 14px; }
+    .hero-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
       background: var(--accent-soft);
-      color: var(--fg);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .hero-badge {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: .06em;
+    }
+    .sc-hero h3 {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.18;
+      letter-spacing: -.025em;
+    }
+    .sc-hero p {
+      margin: 0;
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 58ch;
+    }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
       font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--fg);
     }
 
-    /* ===== Right Rail Rundown ===== */
+    /* 2. Topics Grid Scene (Intro preview) */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 10px;
+    }
+    .topic-tile {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      animation: popUp .36s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .t-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .t-title { font-size: 13.5px; font-weight: 700; line-height: 1.25; }
+    .t-tag { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* 3. Archify Flow Scene */
+    .arch-svg { width: 100%; height: auto; max-height: 330px; display: block; }
+    .arch-edge {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.8;
+      stroke-dasharray: 8 6;
+      animation: flowDash 1.05s linear infinite;
+    }
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+    .arch-edge-pill { fill: var(--bg); stroke: var(--accent); stroke-width: 1; }
+    .arch-edge-label { font-size: 11px; font-weight: 700; fill: var(--accent); }
+    .arch-node rect.box {
+      fill: var(--surface);
+      stroke: var(--line-strong);
+      stroke-width: 1.8;
+      rx: 14;
+    }
+    .arch-node.active rect.box {
+      stroke: var(--accent);
+      stroke-width: 2.2;
+      filter: drop-shadow(0 0 12px var(--accent-glow));
+    }
+    .arch-node.tone-accent rect.stripe { fill: var(--accent); }
+    .arch-node.tone-blue rect.stripe { fill: var(--blue); }
+    .arch-node.tone-green rect.stripe { fill: var(--green); }
+    .arch-node.tone-amber rect.stripe { fill: var(--amber); }
+    .arch-node.tone-danger rect.stripe { fill: var(--danger); }
+    .arch-node text.n-title { font-size: 14px; font-weight: 700; fill: var(--fg); }
+    .arch-node text.n-sub { font-size: 11.5px; fill: var(--muted); }
+
+    /* 4. Source Media / Chart Scene */
+    .sc-media {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .media-frame {
+      width: 100%;
+      max-height: 350px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: #070a0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .media-frame img {
+      width: 100%;
+      max-height: 350px;
+      object-fit: contain;
+      display: block;
+      animation: kenBurns 12s ease-out both;
+    }
+    @keyframes kenBurns {
+      from { transform: scale(1.0); }
+      to { transform: scale(1.035); }
+    }
+    .media-cap {
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* 5. Metrics Scene */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 18px 16px;
+      animation: popUp .38s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .metric-card .mv {
+      font-family: var(--mono);
+      font-size: clamp(24px, 2.5vw, 32px);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .metric-card .ml { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .metric-card.tone-accent .mv { color: var(--accent); }
+    .metric-card.tone-green .mv { color: var(--green); }
+    .metric-card.tone-blue .mv { color: var(--blue); }
+    .metric-card.tone-amber .mv { color: var(--amber); }
+    .metric-card.tone-danger .mv { color: var(--danger); }
+
+    /* 6. Compare / Collapse Scene */
+    .compare-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 700px) { .compare-cols { grid-template-columns: 1fr; } }
+    .compare-col {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 15px 16px;
+      transition: all .45s cubic-bezier(.22, 1, .36, 1);
+    }
+    .compare-col.focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 12px 26px var(--accent-glow);
+    }
+    .compare-col.collapsed {
+      opacity: 0.42;
+      transform: scale(0.96);
+      filter: grayscale(0.45);
+    }
+    .compare-col.collapsed .c-item { text-decoration: line-through; }
+    .compare-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .compare-head h4 { margin: 0; font-size: 14.5px; }
+    .mini-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .compare-col.before .mini-badge { background: var(--danger-soft); color: var(--danger); }
+    .compare-col.after .mini-badge { background: var(--green-soft); color: var(--green); }
+    .c-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .c-item {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+    }
+    .c-item strong { display: block; font-size: 13.5px; }
+    .c-item span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* 7. Matrix Scene */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .m-card {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 15px 16px;
+      position: relative;
+      overflow: hidden;
+      animation: popUp .38s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .m-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--accent); }
+    .m-card.tone-blue::before { background: var(--blue); }
+    .m-card.tone-green::before { background: var(--green); }
+    .m-card.tone-amber::before { background: var(--amber); }
+    .m-card.tone-danger::before { background: var(--danger); }
+    .m-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .m-head h4 { margin: 0; font-size: 14.5px; }
+    .m-head .mini-badge { background: var(--surface-2); color: var(--muted); }
+    .m-points { margin: 0; padding-left: 16px; font-size: 13px; color: var(--muted); }
+    .m-points li { margin: 5px 0; }
+
+    /* 8. Checklist Scene */
+    .check-stack { display: flex; flex-direction: column; gap: 10px; }
+    .check-row {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      animation: popUp .36s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .check-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+    }
+    .check-row h4 { margin: 0 0 2px; font-size: 14.5px; }
+    .check-row p { margin: 0; font-size: 12.8px; color: var(--muted); }
+    .check-row .mini-badge { background: var(--surface-2); color: var(--muted); }
+
+    /* 9. Callout Scene */
+    .sc-callout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      padding: 20px 18px;
+    }
+    .callout-eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--accent);
+    }
+    .sc-callout blockquote {
+      margin: 0;
+      font-size: clamp(21px, 2.3vw, 29px);
+      font-weight: 800;
+      line-height: 1.38;
+      max-width: 30ch;
+      letter-spacing: -.015em;
+    }
+    .sc-callout p { margin: 0; font-size: 14.5px; color: var(--muted); max-width: 50ch; }
+
+    /* Video Stage (Phase 2 ready) */
+    .video-stage {
+      display: none;
+      margin: 0 18px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #06080c;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--line-strong);
+    }
+    .video-stage.active { display: block; }
+    .video-stage video { width: 100%; height: 100%; display: block; object-fit: contain; }
+
+    /* Right Rail Rundown */
     .rundown-head {
-      padding: 16px 18px 13px;
+      padding: 14px 16px 12px;
       border-bottom: 1px solid var(--line);
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 10px;
     }
-    .rundown-head h2 { margin: 0; font-size: 15.5px; }
+    .rundown-head h2 { margin: 0; font-size: 15px; }
     .rundown-head span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-    .rundown-list { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .rundown-list { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
     .rundown-item {
       display: grid;
-      grid-template-columns: 32px minmax(0, 1fr) auto;
-      gap: 10px;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      gap: 9px;
       align-items: start;
-      padding: 10px 11px;
-      border-radius: 12px;
+      padding: 9px 10px;
+      border-radius: 11px;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: background .15s, border-color .15s;
     }
     .rundown-item:hover { background: var(--surface-2); }
-    .rundown-item.active { background: var(--accent-soft); border-color: rgba(249, 115, 22, 0.42); }
+    .rundown-item.active { background: var(--accent-soft); border-color: rgba(249, 115, 22, 0.36); }
     .idx-pill {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
       display: grid;
       place-items: center;
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       background: var(--surface-2);
       color: var(--muted);
     }
     .rundown-item.active .idx-pill { background: var(--accent); color: #fff; }
-    .item-title { font-size: 13.5px; font-weight: 600; line-height: 1.36; margin-bottom: 3px; }
-    .item-sub { font-size: 11.5px; color: var(--muted); }
-    .item-dur { font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding-top: 2px; }
-
-    .footer-note {
-      margin-top: 20px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .item-title { font-size: 13px; font-weight: 600; line-height: 1.35; }
+    .item-dur { font-family: var(--mono); font-size: 11px; color: var(--muted); padding-top: 2px; }
   </style>
 </head>
 <body>
   <div class="frame">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-eyebrow" id="showEyebrow"></span>
-        <h1 id="episodeTitle"></h1>
-        <p id="episodeSubtitle"></p>
+        <span class="brand-name" id="showTitle"></span>
+        <span class="brand-date" id="episodeDate"></span>
       </div>
-      <nav class="nav-pills">
-        <span class="pill badge" id="modeBadge"></span>
-        <button class="pill" id="themeBtn" type="button">切换浅色</button>
-        <a class="pill" id="fullDownloadLink" download>下载整期 MP3</a>
+      <nav class="nav-actions">
+        <button class="pill" id="themeBtn" type="button">☀ 浅色</button>
+        <a class="pill" id="fullDownloadLink" download>下载 MP3</a>
         <a class="pill" href="../feed.xml">RSS</a>
-        <a class="pill" href="/x/">Daily X</a>
-        <a class="pill" href="/github/">GitHub 精选</a>
       </nav>
     </header>
 
     <main class="workspace">
-      <section class="card stage-shell">
-        <div class="stage-header">
-          <div class="meta-tags">
-            <span class="tag live" id="segBadge"></span>
-            <span class="tag" id="segCategory"></span>
-            <span class="tag mono" id="tplBadge"></span>
-          </div>
-          <a class="source-link" id="sourceLink" target="_blank" rel="noopener noreferrer" style="display:none">查看一手来源 ↗</a>
+      <section class="card stage-card">
+        <div class="stage-top">
+          <h1 class="chapter-title" id="segTitle"></h1>
+          <a class="source-link" id="sourceLink" target="_blank" rel="noopener noreferrer" style="display:none">一手来源 ↗</a>
         </div>
-
-        <h2 class="stage-title" id="segTitle"></h2>
 
         <div class="video-stage" id="videoStage">
           <video id="videoPlayer" controls playsinline preload="metadata"></video>
         </div>
 
-        <div class="courseware-frame" id="coursewareFrame">
-          <div class="canvas-topbar">
-            <div>
-              <div class="canvas-eyebrow" id="canvasEyebrow"></div>
-              <div class="canvas-headline" id="canvasHeadline"></div>
-            </div>
-            <div class="canvas-status">
-              <span class="pulse-dot" id="pulseDot"></span>
-              <span id="beatCounter">BEAT 1 / 1</span>
-            </div>
-          </div>
-
-          <div class="canvas-body" id="canvasBody"></div>
-
-          <div class="beat-banner">
-            <div class="beat-caption-wrap">
-              <span class="beat-pill" id="beatLabel"></span>
-              <span class="beat-caption" id="beatCaption"></span>
-            </div>
-            <div class="beat-dots" id="beatDots"></div>
-          </div>
-
-          <div class="inspector-bar" id="inspectorBar">
-            <span>💡 提示：点击画布中的任意模块可查看细节注释，点击下方节拍胶囊可直达该讲解位置。</span>
-          </div>
+        <div class="visual-stage" id="visualStage">
+          <div class="scene-dots" id="sceneDots"></div>
+          <div id="sceneMount"></div>
         </div>
 
-        <div class="player-deck">
+        <div class="subtitle-band" aria-live="polite">
+          <div class="subtitle-text" id="liveSubtitle"></div>
+        </div>
+
+        <div class="player-bar">
           <div class="controls-row">
-            <button class="btn primary" id="playBtn" type="button">▶ 开始播放</button>
+            <button class="btn primary" id="playBtn" type="button">▶ 播放</button>
             <button class="btn" id="prevBtn" type="button">上一章</button>
             <button class="btn" id="nextBtn" type="button">下一章</button>
-            <button class="btn" id="prevBeatBtn" type="button">上一步课件</button>
-            <button class="btn" id="nextBeatBtn" type="button">下一步课件</button>
             <button class="btn" id="speedBtn" type="button">1.0x</button>
             <span class="time-readout" id="timeReadout">00:00 / 00:00</span>
           </div>
-          <div class="timeline-bar" id="timelineBar" role="slider" aria-label="整期播客进度条"></div>
+          <div class="timeline-bar" id="timelineBar" role="slider" aria-label="播客进度条"></div>
           <audio id="audioPlayer" preload="auto"></audio>
         </div>
 
-        <div class="facts" id="factsGrid"></div>
-        <ul class="highlights" id="highlightsList"></ul>
-
-        <details class="transcript-details" open>
-          <summary>
-            <span>本节同步口播文稿（点击任意一句可直接跳转，画布随之联动）</span>
-            <span>展开 / 收起</span>
-          </summary>
-          <div class="transcript-body" id="transcriptBody"></div>
-        </details>
+        <div class="extras">
+          <details>
+            <summary>
+              <span>本节笔记与完整文稿</span>
+              <span>展开 ▾</span>
+            </summary>
+            <div class="extras-body">
+              <div class="notes-grid" id="notesGrid"></div>
+              <div class="transcript-body" id="transcriptBody"></div>
+            </div>
+          </details>
+        </div>
       </section>
 
       <aside class="card">
@@ -930,11 +825,6 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         <ol class="rundown-list" id="rundownList"></ol>
       </aside>
     </main>
-
-    <footer class="footer-note">
-      <span id="footerMeta"></span>
-      <span>快捷键：Space 播放/暂停 · ← / → 切换章节 · [ / ] 切换课件节拍 · 点击任意口播句跳转</span>
-    </footer>
   </div>
 
   <script id="episode-data" type="application/json">__EPISODE_JSON__</script>
@@ -946,17 +836,14 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       const audioEl = document.getElementById('audioPlayer');
       const videoEl = document.getElementById('videoPlayer');
       const videoStage = document.getElementById('videoStage');
-      const coursewareFrame = document.getElementById('coursewareFrame');
-      const canvasBody = document.getElementById('canvasBody');
-      const beatDots = document.getElementById('beatDots');
-      const inspectorBar = document.getElementById('inspectorBar');
-      const pulseDot = document.getElementById('pulseDot');
+      const visualStage = document.getElementById('visualStage');
+      const sceneMount = document.getElementById('sceneMount');
+      const sceneDots = document.getElementById('sceneDots');
+      const liveSubtitle = document.getElementById('liveSubtitle');
 
       const playBtn = document.getElementById('playBtn');
       const prevBtn = document.getElementById('prevBtn');
       const nextBtn = document.getElementById('nextBtn');
-      const prevBeatBtn = document.getElementById('prevBeatBtn');
-      const nextBeatBtn = document.getElementById('nextBeatBtn');
       const speedBtn = document.getElementById('speedBtn');
       const themeBtn = document.getElementById('themeBtn');
       const timeReadout = document.getElementById('timeReadout');
@@ -966,9 +853,23 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       const speeds = [1.0, 1.25, 1.5, 1.75];
       let speedIdx = 0;
       let currentIdx = 0;
-      let currentBeatIdx = -1;
+      let currentSceneIdx = -1;
       let pendingSeekSec = null;
+      let lastSubText = '';
       let isPlaying = false;
+
+      const ICONS = {
+        podcast: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="11" r="2"/><path d="M8.5 14.5a5 5 0 1 1 7 0"/><path d="M5.5 17.5a9 9 0 1 1 13 0"/><path d="M12 13v8"/></svg>',
+        spec: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+        brain: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>',
+        desktop: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+        shield: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+        scissors: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>',
+        compass: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+        alert: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+        check: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+        spark: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6z"/></svg>',
+      };
 
       const fmt = (sec) => {
         const s = Math.max(0, Math.floor(sec || 0));
@@ -983,13 +884,45 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         }[c]));
       }
 
-      const tplLabels = {
-        flow: 'ARCHIFY · 架构数据流',
-        compare: 'OPENMOTION · 前后对比坍缩',
-        matrix: 'COURSEWARE · 矩阵卡片',
-        checklist: 'COURSEWARE · 行动清单',
-        metrics: 'COURSEWARE · 实测指标',
-      };
+      // Split each long sentence cue into crisp, short subtitle chunks (16-24 chars)
+      // proportionally timed across the cue window so subtitles feel like broadcast captions.
+      function buildSubChunks(seg) {
+        const chunks = [];
+        const cues = seg.cues || [];
+        for (const c of cues) {
+          const text = String(c.text || '').trim();
+          const st = Number(c.startSec || 0);
+          const ed = Math.max(st + 0.2, Number(c.endSec || st + 1));
+          const rawParts = text
+            .split(/(?<=[，。；：！？、])/)
+            .map((p) => p.trim())
+            .filter(Boolean);
+
+          const merged = [];
+          for (const part of rawParts) {
+            if (merged.length && (merged[merged.length - 1].length + part.length <= 24)) {
+              merged[merged.length - 1] += part;
+            } else if (part.length > 28) {
+              for (let i = 0; i < part.length; i += 22) {
+                merged.push(part.slice(i, i + 22));
+              }
+            } else {
+              merged.push(part);
+            }
+          }
+          const pieces = merged.length ? merged : [text];
+          const totalChars = pieces.reduce((acc, p) => acc + Math.max(p.length, 1), 0);
+          let cur = st;
+          for (const p of pieces) {
+            const span = (ed - st) * (Math.max(p.length, 1) / totalChars);
+            chunks.push({ startSec: cur, endSec: cur + span, text: p.replace(/[，、；]$/, '') });
+            cur += span;
+          }
+        }
+        return chunks;
+      }
+
+      const subChunksBySeg = segs.map(buildSubChunks);
 
       const totalSec = segs.reduce((acc, s) => acc + (s.durationSec || 0), 0);
       const segOffsets = [];
@@ -999,19 +932,14 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         cursor += s.durationSec || 0;
       }
 
-      document.getElementById('showEyebrow').textContent = `${ep.show.title} · ${ep.date} · Profile: ${ep.profileId}`;
-      document.getElementById('episodeTitle').textContent = ep.title;
-      document.getElementById('episodeSubtitle').textContent = ep.summary;
-      document.getElementById('modeBadge').textContent =
-        ep.mode === 'hybrid' ? '新闻联播视听版' : (ep.mode === 'courseware' ? '交互课件同步版' : '纯语音版');
+      document.getElementById('showTitle').textContent = ep.show.title;
+      document.getElementById('episodeDate').textContent = ep.date;
       document.getElementById('fullDownloadLink').href = ep.fullAudio.src;
-      document.getElementById('rundownSummary').textContent = `${segs.length} 节 · ${fmt(totalSec)}`;
-      document.getElementById('footerMeta').textContent =
-        `选题池 ${ep.editorialReport.candidateCount} 条 → 严选 ${ep.editorialReport.selectedCount} 条 · 响度 ${ep.audioMetrics.integratedLufs || '-16'} LUFS · Schema v${ep.schemaVersion || 2}`;
+      document.getElementById('rundownSummary').textContent = `${segs.length} 章 · ${fmt(totalSec)}`;
 
       function updateThemeBtn() {
         const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-        themeBtn.textContent = cur === 'dark' ? '☀ 切换浅色' : '☾ 切换暗黑';
+        themeBtn.textContent = cur === 'dark' ? '☀ 浅色' : '☾ 暗黑';
       }
       updateThemeBtn();
       themeBtn.addEventListener('click', () => {
@@ -1025,7 +953,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       const segFillEls = [];
       segs.forEach((seg, idx) => {
         const barSeg = document.createElement('div');
-        barSeg.className = `timeline-seg${seg.type === 'video' ? ' video-seg' : ''}`;
+        barSeg.className = 'timeline-seg';
         barSeg.style.flex = String(Math.max(seg.durationSec || 1, 1));
         barSeg.title = `${seg.title} (${fmt(seg.durationSec)})`;
         const fill = document.createElement('div');
@@ -1041,13 +969,9 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
 
         const li = document.createElement('li');
         li.className = 'rundown-item';
-        const sbTag = seg.storyboard ? ` · ${seg.storyboard.beats?.length || 0} 步课件` : '';
         li.innerHTML = `
           <span class="idx-pill">${String(idx + 1).padStart(2, '0')}</span>
-          <div>
-            <div class="item-title">${escapeHtml(seg.title)}</div>
-            <div class="item-sub">${escapeHtml(seg.category || seg.kind)}${escapeHtml(sbTag)}</div>
-          </div>
+          <div class="item-title">${escapeHtml(seg.title)}</div>
           <span class="item-dur">${fmt(seg.durationSec)}</span>
         `;
         li.addEventListener('click', () => loadSegment(idx, true, 0));
@@ -1058,290 +982,231 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         return segs[currentIdx]?.type === 'video' ? videoEl : audioEl;
       }
 
-      function setInspector(title, detail) {
-        inspectorBar.innerHTML = `<span>🔎 <strong>${escapeHtml(title)}</strong>：${escapeHtml(detail || '暂无额外注释')}</span>`;
-      }
-
-      function buildFlowCanvas(sb) {
-        const nodes = sb.nodes || [];
-        const edges = sb.edges || [];
-        const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
-
-        function edgePath(from, to) {
-          const fx = from.x + from.w / 2;
-          const fy = from.y + from.h / 2;
-          const tx = to.x + to.w / 2;
-          const ty = to.y + to.h / 2;
-          const dx = tx - fx;
-          const dy = ty - fy;
-
-          let sx, sy, ex, ey;
-          if (Math.abs(dx) >= Math.abs(dy)) {
-            sx = dx >= 0 ? from.x + from.w : from.x;
-            sy = fy;
-            ex = dx >= 0 ? to.x : to.x + to.w;
-            ey = ty;
-            const mx = (sx + ex) / 2;
-            return { d: `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ey}, ${ex} ${ey}`, lx: mx, ly: (sy + ey) / 2 - 8 };
-          } else {
-            sx = fx;
-            sy = dy >= 0 ? from.y + from.h : from.y;
-            ex = tx;
-            ey = dy >= 0 ? to.y : to.y + to.h;
-            const my = (sy + ey) / 2;
-            return { d: `M ${sx} ${sy} C ${sx} ${my}, ${ex} ${my}, ${ex} ${ey}`, lx: (sx + ex) / 2 + 10, ly: my };
-          }
-        }
-
-        const edgeSvg = edges.map((e) => {
-          const from = byId[e.from];
-          const to = byId[e.to];
-          if (!from || !to) return '';
-          const p = edgePath(from, to);
-          const pillW = Math.max(54, (e.label || '').length * 10 + 16);
+      function renderSceneHtml(sc) {
+        if (!sc) return '';
+        if (sc.type === 'hero') {
+          const iconSvg = ICONS[sc.icon] || ICONS.spark;
           return `
-            <path class="arch-edge" data-edge="${escapeHtml(e.id)}" d="${p.d}" marker-end="url(#arrowHead)" />
-            ${e.label ? `
-              <rect class="arch-edge-pill" data-edge-pill="${escapeHtml(e.id)}" x="${p.lx - pillW / 2}" y="${p.ly - 13}" width="${pillW}" height="19" rx="9" />
-              <text class="arch-edge-label" data-edge-label="${escapeHtml(e.id)}" x="${p.lx}" y="${p.ly}" text-anchor="middle">${escapeHtml(e.label)}</text>
-            ` : ''}
-          `;
-        }).join('');
-
-        const nodeSvg = nodes.map((n) => `
-          <g class="arch-node tone-${escapeHtml(n.tone || 'blue')}" data-node="${escapeHtml(n.id)}" tabindex="0" role="button" aria-label="${escapeHtml(n.label)}">
-            <rect class="box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" />
-            <rect class="stripe" x="${n.x}" y="${n.y}" width="6" height="${n.h}" rx="3" />
-            <text class="n-title" x="${n.x + 18}" y="${n.y + 32}">${escapeHtml(n.label)}</text>
-            <text class="n-sub" x="${n.x + 18}" y="${n.y + 56}">${escapeHtml(n.sub || '')}</text>
-          </g>
-        `).join('');
-
-        canvasBody.innerHTML = `
-          <svg class="arch-svg" viewBox="0 0 860 355" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <marker id="arrowHead" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
-                <polygon points="0 0, 8 3.5, 0 7" fill="currentColor" style="color: var(--accent);" />
-              </marker>
-            </defs>
-            ${edgeSvg}
-            ${nodeSvg}
-          </svg>
-        `;
-
-        canvasBody.querySelectorAll('.arch-node').forEach((el) => {
-          const n = byId[el.dataset.node];
-          const inspect = () => {
-            canvasBody.querySelectorAll('.arch-node').forEach((o) => o.classList.remove('selected'));
-            el.classList.add('selected');
-            setInspector(n.label, n.detail || n.sub);
-          };
-          el.addEventListener('click', inspect);
-          el.addEventListener('keydown', (e) => { if (e.key === 'Enter') inspect(); });
-        });
-      }
-
-      function buildCompareCanvas(sb) {
-        const kpisHtml = (sb.kpis || []).map((k) => `
-          <div class="kpi-pill tone-${escapeHtml(k.tone || 'accent')}">
-            <div class="kv">${escapeHtml(k.value)}</div>
-            <div class="kl">${escapeHtml(k.label)}</div>
-          </div>
-        `).join('');
-
-        const renderList = (items) => (items || []).map((it) => `
-          <li class="c-item" data-title="${escapeHtml(it.label)}" data-detail="${escapeHtml(it.sub || '')}">
-            <strong>${escapeHtml(it.label)}</strong>
-            <span>${escapeHtml(it.sub || '')}</span>
-          </li>
-        `).join('');
-
-        canvasBody.innerHTML = `
-          <div class="compare-stage">
-            ${kpisHtml ? `<div class="kpi-strip">${kpisHtml}</div>` : ''}
-            <div class="compare-cols">
-              <div class="compare-col before" data-col="before">
-                <div class="compare-col-head">
-                  <h4>${escapeHtml(sb.before?.title || '改造前')}</h4>
-                  <span class="mini-badge">${escapeHtml(sb.before?.badge || 'Before')}</span>
-                </div>
-                <ul class="c-list">${renderList(sb.before?.items)}</ul>
+            <div class="sc-hero scene-enter">
+              <div class="hero-top">
+                <div class="hero-icon">${iconSvg}</div>
+                <div class="hero-badge">${escapeHtml(sc.badge || '')}</div>
               </div>
-              <div class="compare-col after" data-col="after">
-                <div class="compare-col-head">
-                  <h4>${escapeHtml(sb.after?.title || '改造后')}</h4>
-                  <span class="mini-badge">${escapeHtml(sb.after?.badge || 'After')}</span>
-                </div>
-                <ul class="c-list">${renderList(sb.after?.items)}</ul>
+              <h3>${escapeHtml(sc.title || '')}</h3>
+              <p>${escapeHtml(sc.subtitle || '')}</p>
+              ${(sc.tags && sc.tags.length) ? `<div class="tag-row">${sc.tags.map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+            </div>
+          `;
+        }
+        if (sc.type === 'topics') {
+          return `
+            <div class="scene-enter">
+              ${sc.title ? `<div class="scene-heading">${escapeHtml(sc.title)}</div>` : ''}
+              <div class="topics-grid">
+                ${(sc.topics || []).map((t, i) => `
+                  <div class="topic-tile" style="animation-delay:${i * 45}ms">
+                    <span class="t-num">${escapeHtml(t.num || String(i + 1).padStart(2, '0'))}</span>
+                    <div>
+                      <div class="t-title">${escapeHtml(t.title)}</div>
+                      <div class="t-tag">${escapeHtml(t.tag || '')}</div>
+                    </div>
+                  </div>
+                `).join('')}
               </div>
             </div>
-          </div>
-        `;
-
-        canvasBody.querySelectorAll('.c-item').forEach((el) => {
-          el.addEventListener('click', () => setInspector(el.dataset.title, el.dataset.detail));
-        });
-      }
-
-      function buildMatrixCanvas(sb) {
-        canvasBody.innerHTML = `
-          <div class="matrix-grid">
-            ${(sb.cards || []).map((c) => `
-              <div class="m-card tone-${escapeHtml(c.tone || 'blue')}" data-node="${escapeHtml(c.id)}">
-                <div class="m-head">
-                  <h4>${escapeHtml(c.title)}</h4>
-                  <span class="mini-badge">${escapeHtml(c.badge || '')}</span>
-                </div>
-                <ul class="m-points">${(c.points || []).map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+          `;
+        }
+        if (sc.type === 'media') {
+          return `
+            <div class="sc-media scene-enter">
+              ${sc.title ? `<div class="scene-heading" style="align-self:flex-start;margin-bottom:4px">${escapeHtml(sc.title)}</div>` : ''}
+              <div class="media-frame">
+                <img src="${escapeHtml(sc.image)}" alt="${escapeHtml(sc.caption || sc.title || '')}" />
               </div>
-            `).join('')}
-          </div>
-        `;
-        const byId = Object.fromEntries((sb.cards || []).map((c) => [c.id, c]));
-        canvasBody.querySelectorAll('.m-card').forEach((el) => {
-          el.addEventListener('click', () => {
-            const c = byId[el.dataset.node];
-            setInspector(c.title, (c.points || []).join(' · '));
-          });
-        });
-      }
-
-      function buildChecklistCanvas(sb) {
-        canvasBody.innerHTML = `
-          <div class="check-stack">
-            ${(sb.items || []).map((it) => `
-              <div class="check-row" data-node="${escapeHtml(it.id)}">
-                <div class="check-num">${escapeHtml(it.step || '01')}</div>
-                <div>
-                  <h4>${escapeHtml(it.title)}</h4>
-                  <p>${escapeHtml(it.detail || '')}</p>
-                </div>
-                <span class="mini-badge">${escapeHtml(it.tag || '')}</span>
+              ${sc.caption ? `<div class="media-cap">${escapeHtml(sc.caption)}</div>` : ''}
+            </div>
+          `;
+        }
+        if (sc.type === 'metrics') {
+          return `
+            <div class="scene-enter">
+              ${sc.title ? `<div class="scene-heading">${escapeHtml(sc.title)}</div>` : ''}
+              <div class="metrics-grid">
+                ${(sc.metrics || []).map((m, i) => `
+                  <div class="metric-card tone-${escapeHtml(m.tone || 'accent')}" style="animation-delay:${i * 60}ms">
+                    <div class="mv">${escapeHtml(m.value)}</div>
+                    <div class="ml">${escapeHtml(m.label)}</div>
+                  </div>
+                `).join('')}
               </div>
-            `).join('')}
-          </div>
-        `;
-        const byId = Object.fromEntries((sb.items || []).map((it) => [it.id, it]));
-        canvasBody.querySelectorAll('.check-row').forEach((el) => {
-          el.addEventListener('click', () => {
-            const it = byId[el.dataset.node];
-            setInspector(it.title, it.detail);
-          });
-        });
+            </div>
+          `;
+        }
+        if (sc.type === 'compare') {
+          const mode = sc.mode || 'both';
+          const bCls = mode === 'before' ? 'focus' : (mode === 'collapse' || mode === 'after' ? 'collapsed' : '');
+          const aCls = (mode === 'collapse' || mode === 'after') ? 'focus' : (mode === 'before' ? 'collapsed' : '');
+          const list = (items) => (items || []).map((it) => `
+            <li class="c-item"><strong>${escapeHtml(it.label)}</strong><span>${escapeHtml(it.sub || '')}</span></li>
+          `).join('');
+          return `
+            <div class="scene-enter">
+              ${sc.title ? `<div class="scene-heading">${escapeHtml(sc.title)}</div>` : ''}
+              <div class="compare-cols">
+                <div class="compare-col before ${bCls}">
+                  <div class="compare-head">
+                    <h4>${escapeHtml(sc.before?.title || '')}</h4>
+                    <span class="mini-badge">${escapeHtml(sc.before?.badge || '')}</span>
+                  </div>
+                  <ul class="c-list">${list(sc.before?.items)}</ul>
+                </div>
+                <div class="compare-col after ${aCls}">
+                  <div class="compare-head">
+                    <h4>${escapeHtml(sc.after?.title || '')}</h4>
+                    <span class="mini-badge">${escapeHtml(sc.after?.badge || '')}</span>
+                  </div>
+                  <ul class="c-list">${list(sc.after?.items)}</ul>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        if (sc.type === 'flow') {
+          const nodes = sc.nodes || [];
+          const edges = sc.edges || [];
+          const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+          const edgePath = (from, to) => {
+            const fx = from.x + from.w / 2, fy = from.y + from.h / 2;
+            const tx = to.x + to.w / 2, ty = to.y + to.h / 2;
+            const dx = tx - fx, dy = ty - fy;
+            if (Math.abs(dx) >= Math.abs(dy)) {
+              const sx = dx >= 0 ? from.x + from.w : from.x, sy = fy;
+              const ex = dx >= 0 ? to.x : to.x + to.w, ey = ty;
+              const mx = (sx + ex) / 2;
+              return { d: `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ey}, ${ex} ${ey}`, lx: mx, ly: (sy + ey) / 2 - 8 };
+            }
+            const sx = fx, sy = dy >= 0 ? from.y + from.h : from.y;
+            const ex = tx, ey = dy >= 0 ? to.y : to.y + to.h;
+            const my = (sy + ey) / 2;
+            return { d: `M ${sx} ${sy} C ${sx} ${my}, ${ex} ${my}, ${ex} ${ey}`, lx: (sx + ex) / 2 + 12, ly: my };
+          };
+          const edgeSvg = edges.map((e) => {
+            const f = byId[e.from], t = byId[e.to];
+            if (!f || !t) return '';
+            const p = edgePath(f, t);
+            const pillW = Math.max(54, (e.label || '').length * 10 + 16);
+            return `
+              <path class="arch-edge" d="${p.d}" marker-end="url(#arrowHead)" />
+              ${e.label ? `<rect class="arch-edge-pill" x="${p.lx - pillW / 2}" y="${p.ly - 13}" width="${pillW}" height="19" rx="9" /><text class="arch-edge-label" x="${p.lx}" y="${p.ly}" text-anchor="middle">${escapeHtml(e.label)}</text>` : ''}
+            `;
+          }).join('');
+          const nodeSvg = nodes.map((n) => `
+            <g class="arch-node active tone-${escapeHtml(n.tone || 'blue')}">
+              <rect class="box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" />
+              <rect class="stripe" x="${n.x}" y="${n.y}" width="6" height="${n.h}" rx="3" />
+              <text class="n-title" x="${n.x + 18}" y="${n.y + 34}">${escapeHtml(n.label)}</text>
+              <text class="n-sub" x="${n.x + 18}" y="${n.y + 58}">${escapeHtml(n.sub || '')}</text>
+            </g>
+          `).join('');
+          return `
+            <div class="scene-enter">
+              ${sc.title ? `<div class="scene-heading">${escapeHtml(sc.title)}</div>` : ''}
+              <svg class="arch-svg" viewBox="0 0 860 320" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arrowHead" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+                    <polygon points="0 0, 8 3.5, 0 7" fill="currentColor" style="color: var(--accent);" />
+                  </marker>
+                </defs>
+                ${edgeSvg}
+                ${nodeSvg}
+              </svg>
+            </div>
+          `;
+        }
+        if (sc.type === 'matrix') {
+          return `
+            <div class="scene-enter">
+              ${sc.title ? `<div class="scene-heading">${escapeHtml(sc.title)}</div>` : ''}
+              <div class="matrix-grid">
+                ${(sc.cards || []).map((c, i) => `
+                  <div class="m-card tone-${escapeHtml(c.tone || 'blue')}" style="animation-delay:${i * 55}ms">
+                    <div class="m-head">
+                      <h4>${escapeHtml(c.title)}</h4>
+                      <span class="mini-badge">${escapeHtml(c.badge || '')}</span>
+                    </div>
+                    <ul class="m-points">${(c.points || []).map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+        if (sc.type === 'checklist') {
+          return `
+            <div class="scene-enter">
+              ${sc.title ? `<div class="scene-heading">${escapeHtml(sc.title)}</div>` : ''}
+              <div class="check-stack">
+                ${(sc.items || []).map((it, i) => `
+                  <div class="check-row" style="animation-delay:${i * 60}ms">
+                    <div class="check-num">${escapeHtml(it.step || String(i + 1).padStart(2, '0'))}</div>
+                    <div>
+                      <h4>${escapeHtml(it.title)}</h4>
+                      <p>${escapeHtml(it.detail || '')}</p>
+                    </div>
+                    <span class="mini-badge">${escapeHtml(it.tag || '')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+        if (sc.type === 'callout') {
+          const iconSvg = ICONS[sc.icon] || ICONS.spark;
+          return `
+            <div class="sc-callout scene-enter">
+              <div class="hero-icon">${iconSvg}</div>
+              ${sc.eyebrow ? `<div class="callout-eyebrow">${escapeHtml(sc.eyebrow)}</div>` : ''}
+              <blockquote>${escapeHtml(sc.quote || '')}</blockquote>
+              ${sc.sub ? `<p>${escapeHtml(sc.sub)}</p>` : ''}
+            </div>
+          `;
+        }
+        return '';
       }
 
-      function renderStoryboardSkeleton(seg) {
-        const sb = seg.storyboard;
-        currentBeatIdx = -1;
-        if (!sb) {
-          coursewareFrame.style.display = 'none';
-          document.getElementById('tplBadge').style.display = 'none';
+      function applyScene(seg, sceneIdx) {
+        const scenes = seg.storyboard?.scenes || [];
+        if (!scenes.length) {
+          visualStage.style.display = 'none';
           return;
         }
-        coursewareFrame.style.display = 'block';
-        const tplBadge = document.getElementById('tplBadge');
-        tplBadge.style.display = 'inline-flex';
-        tplBadge.textContent = tplLabels[sb.template] || sb.template;
-
-        document.getElementById('canvasEyebrow').textContent = sb.eyebrow || '';
-        document.getElementById('canvasHeadline').textContent = sb.headline || seg.title;
-
-        if (sb.template === 'flow') buildFlowCanvas(sb);
-        else if (sb.template === 'compare') buildCompareCanvas(sb);
-        else if (sb.template === 'matrix') buildMatrixCanvas(sb);
-        else if (sb.template === 'checklist') buildChecklistCanvas(sb);
-        else canvasBody.innerHTML = '';
-
-        const beats = sb.beats || [];
-        beatDots.innerHTML = '';
-        beats.forEach((b, i) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'beat-btn';
-          btn.textContent = `${i + 1}. ${b.label}`;
-          btn.addEventListener('click', () => {
-            const media = activeMedia();
-            const targetSec = Math.max(0, Number(b.startSec || 0) + 0.05);
-            pendingSeekSec = targetSec;
-            applyBeatState(seg, i);
-            if (media.readyState >= 1) {
-              media.currentTime = Math.min(targetSec, Math.max(0, (media.duration || seg.durationSec) - 0.2));
-              pendingSeekSec = null;
-              syncUI();
-            }
-          });
-          beatDots.appendChild(btn);
-        });
-
-        inspectorBar.innerHTML = `<span>💡 提示：点击画布中的任意节点可查看细节注释，播放音频时课件会随口播自动演进。</span>`;
-        applyBeatState(seg, 0);
+        visualStage.style.display = 'flex';
+        const clamped = Math.max(0, Math.min(scenes.length - 1, sceneIdx));
+        if (clamped === currentSceneIdx) return;
+        currentSceneIdx = clamped;
+        sceneMount.innerHTML = renderSceneHtml(scenes[clamped]);
+        Array.from(sceneDots.children).forEach((el, i) => el.classList.toggle('active', i === clamped));
       }
 
-      function applyBeatState(seg, beatIdx) {
-        const sb = seg.storyboard;
-        if (!sb || !sb.beats || !sb.beats.length) return;
-        const clamped = Math.max(0, Math.min(sb.beats.length - 1, beatIdx));
-        if (clamped === currentBeatIdx) return;
-        currentBeatIdx = clamped;
-        const beat = sb.beats[clamped];
-
-        document.getElementById('beatCounter').textContent = `BEAT ${clamped + 1} / ${sb.beats.length}`;
-        document.getElementById('beatLabel').textContent = beat.label || `步骤 ${clamped + 1}`;
-        document.getElementById('beatCaption').textContent = beat.caption || '';
-
-        Array.from(beatDots.children).forEach((el, i) => {
-          el.classList.toggle('active', i === clamped);
-        });
-
-        const hiNodes = new Set(beat.highlightNodes || []);
-        const hiEdges = new Set(beat.highlightEdges || []);
-
-        if (sb.template === 'flow') {
-          canvasBody.querySelectorAll('.arch-node').forEach((el) => {
-            const id = el.dataset.node;
-            const active = hiNodes.size === 0 || hiNodes.has(id);
-            el.classList.toggle('active', hiNodes.has(id));
-            el.classList.toggle('dim', hiNodes.size > 0 && !active);
-          });
-          canvasBody.querySelectorAll('.arch-edge').forEach((el) => {
-            el.classList.toggle('active', hiEdges.has(el.dataset.edge));
-          });
-          canvasBody.querySelectorAll('.arch-edge-label').forEach((el) => {
-            el.classList.toggle('active', hiEdges.has(el.dataset.edgeLabel));
-          });
-          canvasBody.querySelectorAll('.arch-edge-pill').forEach((el) => {
-            el.classList.toggle('active', hiEdges.has(el.dataset.edgePill));
-          });
-        } else if (sb.template === 'compare') {
-          const mode = beat.mode || 'both';
-          const beforeCol = canvasBody.querySelector('[data-col="before"]');
-          const afterCol = canvasBody.querySelector('[data-col="after"]');
-          if (beforeCol && afterCol) {
-            beforeCol.classList.toggle('focus', mode === 'before');
-            beforeCol.classList.toggle('collapsed', mode === 'collapse' || mode === 'after');
-            afterCol.classList.toggle('focus', mode === 'collapse' || mode === 'after');
-            afterCol.classList.toggle('collapsed', mode === 'before');
+      function syncSceneAndSubtitle(seg, curSec) {
+        const scenes = seg.storyboard?.scenes || [];
+        if (scenes.length) {
+          let found = 0;
+          for (let i = 0; i < scenes.length; i++) {
+            if (curSec >= Number(scenes[i].startSec || 0) - 0.08) found = i;
           }
-        } else if (sb.template === 'matrix' || sb.template === 'checklist') {
-          const sel = sb.template === 'matrix' ? '.m-card' : '.check-row';
-          canvasBody.querySelectorAll(sel).forEach((el) => {
-            const id = el.dataset.node;
-            el.classList.toggle('active', hiNodes.has(id));
-            el.classList.toggle('dim', hiNodes.size > 0 && !hiNodes.has(id));
-          });
+          applyScene(seg, found);
         }
-      }
 
-      function syncBeatForTime(seg, curSec) {
-        const beats = seg.storyboard?.beats;
-        if (!beats || !beats.length) return;
-        let found = 0;
-        for (let i = 0; i < beats.length; i++) {
-          if (curSec >= Number(beats[i].startSec || 0) - 0.08) {
-            found = i;
-          }
+        const chunks = subChunksBySeg[currentIdx] || [];
+        let activeSub = chunks[0]?.text || seg.title;
+        for (const ch of chunks) {
+          if (curSec >= ch.startSec - 0.05) activeSub = ch.text;
         }
-        applyBeatState(seg, found);
+        if (activeSub !== lastSubText) {
+          lastSubText = activeSub;
+          liveSubtitle.textContent = activeSub;
+        }
       }
 
       function syncUI() {
@@ -1351,8 +1216,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         const cur = media.currentTime || 0;
         const globalPos = (segOffsets[currentIdx] || 0) + cur;
         timeReadout.textContent = `${fmt(globalPos)} / ${fmt(totalSec)}`;
-        playBtn.textContent = media.paused ? '▶ 继续播放' : '⏸ 暂停播放';
-        pulseDot.classList.toggle('playing', !media.paused);
+        playBtn.textContent = media.paused ? '▶ 播放' : '⏸ 暂停';
 
         segFillEls.forEach(({ barSeg, fill }, i) => {
           barSeg.classList.toggle('done', i < currentIdx);
@@ -1364,10 +1228,9 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
           }
         });
 
-        syncBeatForTime(seg, cur);
+        syncSceneAndSubtitle(seg, cur);
 
-        const cueEls = document.querySelectorAll('#transcriptBody .cue');
-        cueEls.forEach((el) => {
+        document.querySelectorAll('#transcriptBody .cue').forEach((el) => {
           const st = Number(el.dataset.start);
           const ed = Number(el.dataset.end);
           el.classList.toggle('active', cur >= st && cur <= ed + 0.15);
@@ -1375,32 +1238,52 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       }
 
       function renderStage(seg, idx) {
-        document.getElementById('segBadge').textContent =
-          `第 ${idx + 1} / ${segs.length} 节 · ${seg.type === 'video' ? '视频插播' : '课件播报'} · ${fmt(seg.durationSec)}`;
-        document.getElementById('segCategory').textContent = seg.category || seg.kind;
+        currentSceneIdx = -1;
+        lastSubText = '';
         document.getElementById('segTitle').textContent = seg.title;
-
-        renderStoryboardSkeleton(seg);
-
-        const facts = [];
-        if (seg.whatItIs) facts.push(['它是什么', seg.whatItIs]);
-        if (seg.problemSolved) facts.push(['解决什么问题', seg.problemSolved]);
-        if (seg.keyTakeaway) facts.push(['主播判断', seg.keyTakeaway]);
-        document.getElementById('factsGrid').innerHTML = facts.map(([k, v]) =>
-          `<div class="fact-box"><div class="k">${escapeHtml(k)}</div><p class="v">${escapeHtml(v)}</p></div>`
-        ).join('');
-
-        document.getElementById('highlightsList').innerHTML = (seg.highlights || [])
-          .map((h) => `<li>${escapeHtml(h)}</li>`).join('');
 
         const srcLink = document.getElementById('sourceLink');
         if (seg.sourceUrl) {
           srcLink.href = seg.sourceUrl;
-          srcLink.textContent = `一手来源：${seg.sourceLabel || seg.sourceUrl} ↗`;
+          srcLink.textContent = `${seg.sourceLabel || '一手来源'} ↗`;
           srcLink.style.display = 'inline-flex';
         } else {
           srcLink.style.display = 'none';
         }
+
+        const scenes = seg.storyboard?.scenes || [];
+        sceneDots.innerHTML = '';
+        scenes.forEach((sc, i) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 's-dot';
+          dot.setAttribute('aria-label', `画面 ${i + 1}`);
+          dot.addEventListener('click', () => {
+            const targetSec = Math.max(0, Number(sc.startSec || 0) + 0.05);
+            const media = activeMedia();
+            pendingSeekSec = targetSec;
+            applyScene(seg, i);
+            syncSceneAndSubtitle(seg, targetSec);
+            if (media.readyState >= 1) {
+              media.currentTime = Math.min(targetSec, Math.max(0, (media.duration || seg.durationSec) - 0.2));
+              pendingSeekSec = null;
+              syncUI();
+            }
+          });
+          sceneDots.appendChild(dot);
+        });
+        applyScene(seg, 0);
+
+        const chunks = subChunksBySeg[idx] || [];
+        liveSubtitle.textContent = chunks[0]?.text || seg.title;
+
+        const notes = [];
+        if (seg.whatItIs) notes.push(['它是什么', seg.whatItIs]);
+        if (seg.problemSolved) notes.push(['解决什么问题', seg.problemSolved]);
+        if (seg.keyTakeaway) notes.push(['核心判断', seg.keyTakeaway]);
+        document.getElementById('notesGrid').innerHTML = notes.map(([k, v]) =>
+          `<div class="note-box"><div class="k">${escapeHtml(k)}</div><p class="v">${escapeHtml(v)}</p></div>`
+        ).join('');
 
         const tBody = document.getElementById('transcriptBody');
         if (seg.cues && seg.cues.length) {
@@ -1446,6 +1329,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
 
         const isVideo = seg.type === 'video';
         videoStage.classList.toggle('active', isVideo);
+        visualStage.style.display = isVideo ? 'none' : 'flex';
         const media = isVideo ? videoEl : audioEl;
         if (isVideo && seg.poster) videoEl.poster = seg.poster;
         if (media.getAttribute('src') !== seg.src) {
@@ -1470,33 +1354,13 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         else media.addEventListener('loadedmetadata', onReady, { once: true });
       }
 
-      function jumpBeat(delta) {
-        const seg = segs[currentIdx];
-        const beats = seg?.storyboard?.beats || [];
-        if (!beats.length) return;
-        const targetIdx = Math.max(0, Math.min(beats.length - 1, currentBeatIdx + delta));
-        const targetSec = Math.max(0, Number(beats[targetIdx].startSec || 0) + 0.05);
-        pendingSeekSec = targetSec;
-        applyBeatState(seg, targetIdx);
-        const media = activeMedia();
-        if (media.readyState >= 1) {
-          media.currentTime = Math.min(targetSec, Math.max(0, (media.duration || seg.durationSec) - 0.2));
-          pendingSeekSec = null;
-          syncUI();
-        }
-      }
-
       [audioEl, videoEl].forEach((m) => {
         m.addEventListener('timeupdate', syncUI);
         m.addEventListener('play', () => { isPlaying = true; syncUI(); });
         m.addEventListener('pause', () => { isPlaying = false; syncUI(); });
         m.addEventListener('ended', () => {
-          if (currentIdx + 1 < segs.length) {
-            loadSegment(currentIdx + 1, true, 0);
-          } else {
-            isPlaying = false;
-            syncUI();
-          }
+          if (currentIdx + 1 < segs.length) loadSegment(currentIdx + 1, true, 0);
+          else { isPlaying = false; syncUI(); }
         });
       });
 
@@ -1507,8 +1371,6 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       });
       prevBtn.addEventListener('click', () => loadSegment(Math.max(0, currentIdx - 1), isPlaying, 0));
       nextBtn.addEventListener('click', () => loadSegment(Math.min(segs.length - 1, currentIdx + 1), isPlaying, 0));
-      prevBeatBtn.addEventListener('click', () => jumpBeat(-1));
-      nextBeatBtn.addEventListener('click', () => jumpBeat(1));
       speedBtn.addEventListener('click', () => {
         speedIdx = (speedIdx + 1) % speeds.length;
         const rate = speeds[speedIdx];
@@ -1521,8 +1383,6 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         if (e.code === 'Space') { e.preventDefault(); playBtn.click(); }
         else if (e.code === 'ArrowRight') nextBtn.click();
         else if (e.code === 'ArrowLeft') prevBtn.click();
-        else if (e.key === '[') jumpBeat(-1);
-        else if (e.key === ']') jumpBeat(1);
       });
 
       loadSegment(0, false, 0);

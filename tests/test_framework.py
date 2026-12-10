@@ -30,6 +30,10 @@ class PodcastFrameworkTests(unittest.TestCase):
         crypto_profile = load_profile(REPO_ROOT / "config/profiles/crypto-macro.example.json")
         self.assertEqual(crypto_profile["profileId"], "crypto-macro-example")
 
+        kol_profile = load_profile(REPO_ROOT / "config/profiles/kol-radar.json")
+        self.assertEqual(kol_profile["profileId"], "kol-radar")
+        self.assertGreaterEqual(len(kol_profile["interests"]["watchlist"]), 8)
+
     def test_custom_json_source_and_selector_filtering(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             items_file = Path(tmp) / "macro.json"
@@ -131,13 +135,10 @@ class PodcastFrameworkTests(unittest.TestCase):
 
     def test_storyboard_validation_and_cue_resolution(self) -> None:
         sb = {
-            "template": "flow",
-            "nodes": [{"id": "n1", "label": "A", "x": 10, "y": 10, "w": 120, "h": 60}],
-            "edges": [],
-            "beats": [
-                {"cueStart": 0, "cueEnd": 0, "label": "开场", "caption": "第一句", "highlightNodes": ["n1"]},
-                {"cueStart": 1, "cueEnd": 1, "label": "收尾", "caption": "第二句", "highlightNodes": ["n1"]},
-            ],
+            "scenes": [
+                {"type": "hero", "cueStart": 0, "cueEnd": 0, "title": "开场"},
+                {"type": "media", "cueStart": 1, "cueEnd": 1, "image": "./assets/a.png"},
+            ]
         }
         self.assertEqual(validate_storyboard("seg1", sb), [])
         cues = [
@@ -146,12 +147,12 @@ class PodcastFrameworkTests(unittest.TestCase):
         ]
         resolved = resolve_storyboard_beats(sb, cues, 12.5)
         self.assertIsNotNone(resolved)
-        self.assertEqual(resolved["beats"][0]["startSec"], 0.0)
-        self.assertEqual(resolved["beats"][1]["startSec"], 5.0)
-        self.assertEqual(resolved["beats"][1]["endSec"], 12.5)
+        self.assertEqual(resolved["scenes"][0]["startSec"], 0.0)
+        self.assertEqual(resolved["scenes"][1]["startSec"], 5.0)
+        self.assertEqual(resolved["scenes"][1]["endSec"], 12.5)
 
-        bad_errs = validate_storyboard("bad", {"template": "unknown", "beats": []})
-        self.assertGreaterEqual(len(bad_errs), 2)
+        bad_errs = validate_storyboard("bad", {"scenes": [{"type": "unknown"}]})
+        self.assertGreaterEqual(len(bad_errs), 1)
 
 
 if __name__ == "__main__":
