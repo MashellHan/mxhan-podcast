@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "date": "2026-12-10",
   "profileId": "ai-daily",
   "title": "AI 编码进入「先立规矩再开工」时代：OpenSpec 实测、Astra 造车仿真与 7 个核心信号",
@@ -15,9 +15,33 @@
       "whatItIs": "2026-12-10 精选日播开场导览",
       "problemSolved": "用 30 秒帮你在今天 30 条原始资讯里锚定真正值得听的 7 个核心项目",
       "keyTakeaway": "今天的共同主题：Agent 正在从“玩具演示”走向“立规矩、管权限、进实体工程”",
-      "highlights": ["30 选 7 严选", "单条 30s–3m", "纯语音首播版"],
+      "highlights": ["30 选 7 严选", "单条 30s–3m", "交互课件同步版"],
       "spokenText": "早上好，欢迎收听 MXHan AI 日播，今天是 2026 年 12 月 10 日。我们从今天的 Daily X 和 GitHub 开源榜单总共三十条原始资讯里，筛掉了热闹但水分大的消息，只留下七个真正值得讲清楚的项目。今天贯穿全场的其实就一条主线：AI 编程和智能体正在告别“自由发挥”的玩具阶段，走向“先对齐规范、做减法瘦身、建长期记忆、划清企业权限边界”的工程深水区。废话不多说，我们直接进入第一个重磅实测项目。",
-      "pauseAfterMs": 600
+      "pauseAfterMs": 600,
+      "storyboard": {
+        "template": "flow",
+        "eyebrow": "TODAY'S MAP · 30 选 7 选题总览",
+        "headline": "从 30 条原始信号到 7 个工程深水区议题",
+        "nodes": [
+          {"id": "pool", "label": "30 条原始素材", "sub": "Daily X 20 + GitHub 10", "x": 28, "y": 138, "w": 210, "h": 84, "tone": "muted", "detail": "每日 08:30 由上游采编入库，保留一手链接与实测边界标注"},
+          {"id": "gate", "label": "编辑部三道筛选门", "sub": "淘汰 77% 噪声", "x": 318, "y": 138, "w": 205, "h": 84, "tone": "accent", "detail": "过滤纯情绪、重复报道和小版本补丁，只留可讲透的硬核工程议题"},
+          {"id": "spec", "label": "① 规范与做减法", "sub": "OpenSpec · Phil Schmid", "x": 604, "y": 32, "w": 228, "h": 72, "tone": "blue", "detail": "Markdown 规范契约 + 删掉 90% 冗余脚手架"},
+          {"id": "phys", "label": "② 进实体与长期记忆", "sub": "Astra CAD · Hindsight", "x": 604, "y": 144, "w": 228, "h": 72, "tone": "green", "detail": "Coding Agent 操控工业仿真 + 三原语反思记忆"},
+          {"id": "gov", "label": "③ 权限沙箱与本地化", "sub": "Workspace minis · Ultra", "x": 604, "y": 256, "w": 228, "h": 72, "tone": "amber", "detail": "企业零权限沙箱、官方 OAuth 试点与免 Docker 桌面工作室"}
+        ],
+        "edges": [
+          {"id": "e1", "from": "pool", "to": "gate", "label": "严选"},
+          {"id": "e2", "from": "gate", "to": "spec", "label": "主线 1"},
+          {"id": "e3", "from": "gate", "to": "phys", "label": "主线 2"},
+          {"id": "e4", "from": "gate", "to": "gov", "label": "主线 3"}
+        ],
+        "beats": [
+          {"cueStart": 0, "cueEnd": 0, "label": "开播", "caption": "2026-12-10 MXHan AI 日播 · 11 分 38 秒", "highlightNodes": ["pool"], "highlightEdges": []},
+          {"cueStart": 1, "cueEnd": 1, "label": "30 选 7 严选", "caption": "过滤热闹但水分大的资讯，只留 7 个值得讲透的项目", "highlightNodes": ["pool", "gate"], "highlightEdges": ["e1"]},
+          {"cueStart": 2, "cueEnd": 2, "label": "四大工程深水区", "caption": "立规范 · 做减法 · 建记忆 · 划边界，三条主线一览", "highlightNodes": ["gate", "spec", "phys", "gov"], "highlightEdges": ["e2", "e3", "e4"]},
+          {"cueStart": 3, "cueEnd": 3, "label": "进入首篇深测", "caption": "马上切入今日唯一本地 12/12 实测项目：OpenSpec v2.3.0", "highlightNodes": ["spec"], "highlightEdges": ["e2"]}
+        ]
+      }
     },
     {
       "id": "openspec",
@@ -39,7 +63,37 @@
         "durationSec": 75.504
       },
       "spokenText": "先看今天 GitHub 唯一经过本地深度实测的项目，OpenSpec 2.3.0，目前已经超过七万六千星，采用 MIT 协议开源。它到底是什么呢？你可以把它理解成给 AI 编程助手配的一套轻量级“先写合同、再动代码”的规范工具。我们平时在存量老项目里用 Codex、Claude Code 或者 Antigravity 改需求，最头疼的事就是一上来直接写代码，结果边界条件全漏了，改完之后文档和架构图也跟不上，下次换个助手又要重新猜半天。OpenSpec 的解法非常克制：全部用仓库里的纯 Markdown 文件，把一次改动拆成提案、增量规范、设计和任务清单四步，而且用 ADDED、MODIFIED、REMOVED 明确标出到底改了哪一条需求。只有规范先通过严格校验，才进入写代码；改完再归档，把新规矩自动合回主规范库，让人类和多款编码助手共用同一份单一事实源。在今天的本地隔离实测里，十二项端到端命令行测试全部通过，总耗时不到一点二秒。执行初始化命令，两百毫秒就同步给 Codex、Claude Code 和 Antigravity 配好了七项项目级 Skill；而当我们故意写一份缺少场景块和强制关键词的模糊需求去试探，它的严格门禁只用了七毫秒就直接报错拦截。不过实测也踩出了三个必须知道的边界：第一，Codex 和 Antigravity 共用一套技能目录，而 Claude 会额外镜像一份，升级规则得用它的更新命令统一刷；第二，命令行自带的自动合并功能官方已经标记为维护模式，更推荐在编码助手会话里直接用归档技能去合并；第三，默认严格校验对英文关键词只给警告，中文团队要接入 CI 强拦截，得配自定义规则。总体来说，如果你想把多工具的 PR 治理拉齐，OpenSpec 非常值得先挑一个活跃仓库试跑。",
-      "pauseAfterMs": 650
+      "pauseAfterMs": 650,
+      "storyboard": {
+        "template": "flow",
+        "eyebrow": "ARCHIFY SPEC FLOW · 实测 12/12 PASS",
+        "headline": "OpenSpec v2.3.0：先写 Markdown 合同，通过 7ms 门禁再动代码",
+        "nodes": [
+          {"id": "pain", "label": "存量老代码库", "sub": "直接开写 → 漏边界/失真", "x": 26, "y": 44, "w": 218, "h": 80, "tone": "danger", "detail": "多款 AI 编码助手各自猜测上下文，改完代码后规范与实现脱节"},
+          {"id": "md", "label": "四步 Markdown 契约", "sub": "提案 · 增量 · 设计 · 任务", "x": 320, "y": 44, "w": 218, "h": 80, "tone": "blue", "detail": "用 ADDED / MODIFIED / REMOVED 精确标记每一条需求变更"},
+          {"id": "gate", "label": "Strict 门禁校验", "sub": "7ms 拦截模糊需求", "x": 616, "y": 44, "w": 218, "h": 80, "tone": "accent", "detail": "实测故意省略场景块与强制词，CLI 在 7ms 内硬报错阻断"},
+          {"id": "code", "label": "多工具协同写码", "sub": "Codex / Claude / Antigravity", "x": 616, "y": 224, "w": 218, "h": 80, "tone": "green", "detail": "200ms 初始化同步 7 项项目级 Skill；实测 12/12 端到端全过 (<1.2s)"},
+          {"id": "archive", "label": "归档回主规范库", "sub": "单一事实源 (SSOT)", "x": 320, "y": 224, "w": 218, "h": 80, "tone": "blue", "detail": "改完后用归档 Skill 合回主规范，人类与所有 Agent 共享最新事实源"},
+          {"id": "limits", "label": "3 个实测工程边界", "sub": "Claude 镜像 · 自动合并 · 中文 CI", "x": 26, "y": 224, "w": 218, "h": 80, "tone": "amber", "detail": "1) Claude 镜像需 update 同步 2) CLI 自动合并已维护模式 3) 中文需自定义强拦截规则"}
+        ],
+        "edges": [
+          {"id": "e1", "from": "pain", "to": "md", "label": "先立规矩"},
+          {"id": "e2", "from": "md", "to": "gate", "label": "Delta Spec"},
+          {"id": "e3", "from": "gate", "to": "code", "label": "校验通过"},
+          {"id": "e4", "from": "code", "to": "archive", "label": "归档合并"},
+          {"id": "e5", "from": "archive", "to": "md", "label": "SSOT 闭环"},
+          {"id": "e6", "from": "archive", "to": "limits", "label": "实测踩坑"}
+        ],
+        "beats": [
+          {"cueStart": 0, "cueEnd": 2, "label": "定位：先写合同再写码", "caption": "7.6 万星 MIT 开源 CLI · 给 AI 编程助手配轻量规范层", "highlightNodes": ["md"], "highlightEdges": []},
+          {"cueStart": 3, "cueEnd": 3, "label": "痛点：直接改老代码失真", "caption": "无规范直写代码 → 漏边界、文档过期、换助手得重猜", "highlightNodes": ["pain"], "highlightEdges": ["e1"]},
+          {"cueStart": 4, "cueEnd": 4, "label": "解法：纯 Markdown 四步法", "caption": "提案 / 增量规范 / 设计 / 任务 + ADDED·MODIFIED·REMOVED", "highlightNodes": ["md"], "highlightEdges": ["e1", "e2"]},
+          {"cueStart": 5, "cueEnd": 5, "label": "门禁 + 归档形成 SSOT", "caption": "先过严格校验再动代码，改完归档回主规范库", "highlightNodes": ["gate", "code", "archive"], "highlightEdges": ["e2", "e3", "e4", "e5"]},
+          {"cueStart": 6, "cueEnd": 7, "label": "本地实测：12/12 全过", "caption": "总耗时 <1.2s · 200ms 配齐 3 款工具 7 项 Skill · 7ms 拦下违规需求", "highlightNodes": ["gate", "code"], "highlightEdges": ["e3"]},
+          {"cueStart": 8, "cueEnd": 8, "label": "3 个必须知道的边界", "caption": "Claude 镜像目录 / CLI 自动合并维护模式 / 中文 CI 需自配规则", "highlightNodes": ["limits"], "highlightEdges": ["e6"]},
+          {"cueStart": 9, "cueEnd": 9, "label": "主播判断", "caption": "适合先挑一个多工具协作的活跃仓库试跑 PR 规范治理", "highlightNodes": ["md", "gate", "archive"], "highlightEdges": ["e2", "e5"]}
+        ]
+      }
     },
     {
       "id": "openai-mazda-astra",
@@ -56,7 +110,33 @@
       "keyTakeaway": "标志着 Coding Agent 正从“写软件”迈向“Simulation-in-the-loop 实体工程闭环优化”。",
       "highlights": ["一手官方研究", "不改整车外观降风阻", "代理模型加速历史仿真"],
       "spokenText": "第二个话题来自今天 Daily X 的主打重磅：OpenAI 联合马自达发布了汽车工程研究项目 Astra。简单说，这是把大家熟悉的 Coding Agent 从纯软件开发，直接推到了造车这种实体工业工程里。传统汽车工程里，工程师要在保证整车外观设计不变的前提下，反复调整车身部件结构来降低风阻、提高碰撞吸能，每改一版都要走一遍 CAD 建模、网格划分和物理仿真，周期长、探索空间极其有限。而 OpenAI 的做法并不是重新训练一个替代工业软件的黑盒模型，而是让 Codex 里的 Astra 直接去操控马自达工程师每天本来就在用的那套 CAD 和物理仿真工具链。Agent 自己生成候选结构、调用仿真器算真实物理指标、根据结果再迭代参数，形成完整的仿真闭环；团队还补充说，它甚至能学习历史仿真数据来加速评估。为什么这件事值得软件工程师也关注？因为它给出了一个非常清晰的行业范式：复杂专业领域的突破口，往往不是重写行业软件，而是让通用 Agent 接管现有专业工具链，用可验证的仿真器当裁判，把人类工程师从重复试错里解放出来，去探索过去根本来不及尝试的设计空间。",
-      "pauseAfterMs": 600
+      "pauseAfterMs": 600,
+      "storyboard": {
+        "template": "flow",
+        "eyebrow": "SIMULATION-IN-THE-LOOP · 工业工程闭环",
+        "headline": "不重写工业软件，让 Codex Astra 直接接管 CAD 与物理仿真裁判",
+        "nodes": [
+          {"id": "goal", "label": "造车约束目标", "sub": "外观不变 · 降风阻 · 提吸能", "x": 28, "y": 136, "w": 212, "h": 84, "tone": "muted", "detail": "传统依赖工程师手工改模、划网格、等求解器，探索空间极窄"},
+          {"id": "astra", "label": "Codex · Astra Agent", "sub": "生成候选结构与参数", "x": 320, "y": 44, "w": 216, "h": 82, "tone": "accent", "detail": "通用 Coding Agent 不当黑盒物理替代品，而是扮演工具链操作手"},
+          {"id": "cad", "label": "马自达现役 CAD / 网格", "sub": "直接驱动专业工业软件", "x": 614, "y": 44, "w": 220, "h": 82, "tone": "blue", "detail": "复用工程师每天在用的工业工具链，零重写成本"},
+          {"id": "sim", "label": "物理仿真器裁判", "sub": "算真实风阻 / 碰撞指标", "x": 614, "y": 226, "w": 220, "h": 82, "tone": "green", "detail": "用确定性物理仿真结果做客观评分，剔除模型幻觉"},
+          {"id": "surrogate", "label": "历史仿真加速层", "sub": "学习历史数据提速评估", "x": 320, "y": 226, "w": 216, "h": 82, "tone": "amber", "detail": "结合历史仿真经验快速筛掉低质量候选，加速闭环迭代"}
+        ],
+        "edges": [
+          {"id": "e1", "from": "goal", "to": "astra", "label": "约束输入"},
+          {"id": "e2", "from": "astra", "to": "cad", "label": "调用工具链"},
+          {"id": "e3", "from": "cad", "to": "sim", "label": "网格求解"},
+          {"id": "e4", "from": "sim", "to": "surrogate", "label": "物理反馈"},
+          {"id": "e5", "from": "surrogate", "to": "astra", "label": "参数迭代"}
+        ],
+        "beats": [
+          {"cueStart": 0, "cueEnd": 1, "label": "跨出代码库", "caption": "OpenAI × 马自达 Astra：Coding Agent 首次大规模切入实体造车仿真", "highlightNodes": ["astra"], "highlightEdges": []},
+          {"cueStart": 2, "cueEnd": 2, "label": "传统瓶颈", "caption": "外观不变前提下人工改 CAD → 划网格 → 跑仿真，周期长、探索窄", "highlightNodes": ["goal", "cad"], "highlightEdges": ["e1"]},
+          {"cueStart": 3, "cueEnd": 3, "label": "关键选型：接管而非重写", "caption": "不训黑盒替代软件，直接让 Astra 操控马自达现役 CAD 工具链", "highlightNodes": ["astra", "cad"], "highlightEdges": ["e2"]},
+          {"cueStart": 4, "cueEnd": 4, "label": "仿真闭环 + 历史加速", "caption": "生成结构 → 物理仿真打分 → 结合历史数据加速迭代参数", "highlightNodes": ["astra", "cad", "sim", "surrogate"], "highlightEdges": ["e2", "e3", "e4", "e5"]},
+          {"cueStart": 5, "cueEnd": 6, "label": "行业新范式", "caption": "通用 Agent + 现有专业工具链 + 可验证仿真器当裁判 = 实体工程突破口", "highlightNodes": ["astra", "sim"], "highlightEdges": ["e2", "e3", "e4", "e5"]}
+        ]
+      }
     },
     {
       "id": "phil-schmid-minimal-harness",
@@ -73,7 +153,44 @@
       "keyTakeaway": "模型每升级一代，就该对你的 Agent 框架做一次“减法审计”，别替模型做它自己更擅长的规划。",
       "highlights": ["删掉 90% Harness 代码", "仅保留 1 个 Bash 工具", "574 Token 系统提示词"],
       "spokenText": "聊完复杂工具链，第三个话题恰好是一记非常痛快的“反方向提醒”。Google DeepMind 开发者关系负责人 Phil Schmid 刚在 AIE Code 做了一场演讲，二十四小时播放量就破了十万。他复盘了自己做过最反直觉的一件事：亲手删掉了百分之九十的 Agent 外壳脚手架代码，最后整个系统只留了一个 Bash 命令行工具，外加仅仅五百七十四个 Token 的系统提示词。他解决的核心问题，其实是现在很多团队正在犯的“过度设计病”。两年前模型能力还不够稳，大家为了防出错，写了一堆细碎的专用工具、死板的状态机、层层嵌套的重试逻辑和几千字的长篇提示词。但底层模型每进化一代，那些当年用来“补短板”的脚手架，一半以上都会反过来变成束缚模型规划能力的枷锁。把它们砍掉、交给模型一个干净的终端环境，效果反而更好、维护成本断崖式下降。这件事跟昨天 Anthropic 讨论的“给 Agent 框架松绑”不谋而合。给所有正在做 Agent 产品的朋友一句很实在的建议：以后每次换代新模型，别急着往外加新节点，先做一次减法审计，看看哪些旧代码其实已经可以整块删掉了。",
-      "pauseAfterMs": 600
+      "pauseAfterMs": 600,
+      "storyboard": {
+        "template": "compare",
+        "eyebrow": "HARNESS SUBTRACTION · 架构坍缩对比",
+        "headline": "当底层模型变强，曾经补短板的脚手架会变成枷锁",
+        "before": {
+          "title": "旧范式：重外壳脚手架（-90% 被删）",
+          "badge": "过度设计病",
+          "items": [
+            {"id": "b1", "label": "20+ 细碎专用工具封装", "sub": "参数僵化，模型无法灵活组合"},
+            {"id": "b2", "label": "死板硬编码状态机 (DAG)", "sub": "替强模型把规划路径写死了"},
+            {"id": "b3", "label": "层层嵌套重试与补丁逻辑", "sub": "维护成本高、出错难排查"},
+            {"id": "b4", "label": "数千字长篇保姆提示词", "sub": "规则冲突，消耗上下文窗口"}
+          ]
+        },
+        "after": {
+          "title": "新范式：极简终端内核（仅留 10%）",
+          "badge": "松绑提效",
+          "items": [
+            {"id": "a1", "label": "1 个通用 Bash 工具", "sub": "干净终端环境，让模型自己组合工具"},
+            {"id": "a2", "label": "574 Token 精炼系统提示词", "sub": "只定目标与边界，不做微观遥控"},
+            {"id": "a3", "label": "每次换代做「减法审计」", "sub": "先问哪些旧代码能整块删掉"}
+          ]
+        },
+        "kpis": [
+          {"label": "外壳代码精简", "value": "-90%", "tone": "accent"},
+          {"label": "保留工具数", "value": "1 Bash", "tone": "green"},
+          {"label": "系统提示词", "value": "574 tok", "tone": "blue"},
+          {"label": "24h 演讲播放", "value": "10万+", "tone": "amber"}
+        ],
+        "beats": [
+          {"cueStart": 0, "cueEnd": 1, "label": "反方向提醒", "caption": "Phil Schmid (DeepMind) AIE Code 演讲 24h 破 10 万播放", "mode": "both"},
+          {"cueStart": 2, "cueEnd": 2, "label": "核心数据冲击", "caption": "删掉 90% 外壳代码 → 仅留 1 个 Bash + 574 Token 提示词", "mode": "collapse"},
+          {"cueStart": 3, "cueEnd": 4, "label": "解剖「过度设计病」", "caption": "两年前为弱模型写的细碎工具、死板状态机和长提示词", "mode": "before"},
+          {"cueStart": 5, "cueEnd": 6, "label": "坍缩松绑", "caption": "旧脚手架变枷锁 → 砍掉交还干净终端，效果反升、维护骤降", "mode": "collapse"},
+          {"cueStart": 7, "cueEnd": 8, "label": "工程行动建议", "caption": "与 Anthropic 观点共振：每次升级模型先做一次「减法审计」", "mode": "after"}
+        ]
+      }
     },
     {
       "id": "hindsight-memory",
@@ -95,7 +212,35 @@
         "durationSec": 64.932
       },
       "spokenText": "第四个话题回到 GitHub，看看今天单日暴涨一千五百七十三颗星、冲上总榜第四的开源项目 Hindsight，目前总星标已经达到六万八千，同样是 MIT 协议。它是一个专门给智能体用的长期记忆引擎，想解决的是大家用 AI 助手最熟悉的一个痛点：哪怕接了普通的向量检索或者知识图谱，时间一长记忆还是会碎成一地鸡毛，你上周改掉的偏好、推翻过的旧结论，AI 还是会把过时记录翻出来，每次开新对话都像重新失忆。Hindsight 换了一套更接近人类思考的三原语设计，分别是留存 retain、召回 recall 和反思 reflect。重点在第三个“反思”：它不只是把聊天记录存下来，而是会定期把零散观察提炼成结构化的心智模型，分门别类放进记忆库里，让智能体真正越用越懂你。工程接入上它也做得很友好，既能用 Python 嵌入式免单独起服务，也能两行代码包进现有大模型调用，还直接提供了 MCP Server。这里要特别说明一句：Hindsight 本期属于资料介绍，还没有做本地实机测试，官方宣传的评测高分以及在中文多轮场景下“反思”环节到底会多烧多少 Token 和延迟，都需要动手测过再下结论。但从架构思路和社区热度看，它绝对是近期记忆赛道最值得研究的一份参考样本。",
-      "pauseAfterMs": 600
+      "pauseAfterMs": 600,
+      "storyboard": {
+        "template": "flow",
+        "eyebrow": "COGNITIVE MEMORY · 单日 +1,573★ (未实测资料)",
+        "headline": "Hindsight 三原语闭环：不只存聊天记录，还会定期「反思」更新心智模型",
+        "nodes": [
+          {"id": "rag_pain", "label": "传统 RAG 失忆痛点", "sub": "碎片堆积 · 旧结论不覆盖", "x": 26, "y": 44, "w": 218, "h": 80, "tone": "danger", "detail": "上周推翻的旧偏好仍被向量召回，新会话像失忆"},
+          {"id": "retain", "label": "1. Retain 留存", "sub": "记录对话事实与观察", "x": 320, "y": 44, "w": 218, "h": 80, "tone": "blue", "detail": "把多轮互动中的偏好、决策与事件结构化入库"},
+          {"id": "reflect", "label": "2. Reflect 反思 (核心)", "sub": "提炼结构化心智模型", "x": 614, "y": 44, "w": 220, "h": 80, "tone": "accent", "detail": "定期归纳零散观察、合并冲突结论，形成演进中的用户画像"},
+          {"id": "recall", "label": "3. Recall 召回", "sub": "按任务精准提取记忆", "x": 614, "y": 224, "w": 220, "h": 80, "tone": "green", "detail": "新对话直接召回最新心智模型，而非陈年碎片"},
+          {"id": "sdk", "label": "极简工程接入", "sub": "嵌入式 Python · 2行包裹 · MCP", "x": 320, "y": 224, "w": 218, "h": 80, "tone": "blue", "detail": "免单独起服务，支持 MIT 开源与标准 MCP Server"},
+          {"id": "caveat", "label": "待验证边界 (未实测)", "sub": "中文多轮 Token 成本与延迟", "x": 26, "y": 224, "w": 218, "h": 80, "tone": "amber", "detail": "本期为资料介绍；反思环节的额外推理开销需实测核验"}
+        ],
+        "edges": [
+          {"id": "e1", "from": "rag_pain", "to": "retain", "label": "替代旧 RAG"},
+          {"id": "e2", "from": "retain", "to": "reflect", "label": "定期反思"},
+          {"id": "e3", "from": "reflect", "to": "recall", "label": "更新心智"},
+          {"id": "e4", "from": "recall", "to": "sdk", "label": "注入 Agent"},
+          {"id": "e5", "from": "sdk", "to": "caveat", "label": "需测开销"}
+        ],
+        "beats": [
+          {"cueStart": 0, "cueEnd": 0, "label": "热度爆发", "caption": "GitHub 总榜第 4 · 单日 +1,573★ · 6.8 万星 MIT 开源", "highlightNodes": ["retain", "reflect", "recall"], "highlightEdges": []},
+          {"cueStart": 1, "cueEnd": 1, "label": "老问题：RAG 越用越乱", "caption": "普通向量检索记碎片不覆写旧结论，开新对话还是像失忆", "highlightNodes": ["rag_pain"], "highlightEdges": ["e1"]},
+          {"cueStart": 2, "cueEnd": 2, "label": "三原语架构", "caption": "Retain 留存 → Recall 召回 → Reflect 反思", "highlightNodes": ["retain", "reflect", "recall"], "highlightEdges": ["e2", "e3"]},
+          {"cueStart": 3, "cueEnd": 3, "label": "核心：Reflect 反思提炼", "caption": "定期把零散观察压缩成结构化心智模型，越用越懂你", "highlightNodes": ["reflect", "recall"], "highlightEdges": ["e2", "e3"]},
+          {"cueStart": 4, "cueEnd": 4, "label": "三种接入方式", "caption": "嵌入式 Python 免启服务 · 2 行包裹 LLM · 原生 MCP Server", "highlightNodes": ["sdk"], "highlightEdges": ["e4"]},
+          {"cueStart": 5, "cueEnd": 6, "label": "透明标注：未本地实测", "caption": "官方高分与中文反思 Token/延迟开销待实测，但架构值得研究", "highlightNodes": ["caveat", "reflect"], "highlightEdges": ["e5"]}
+        ]
+      }
     },
     {
       "id": "google-workspace-minis",
@@ -112,7 +257,32 @@
       "keyTakeaway": "“独立企业邮箱 + 入职零权限 + 对外发件先人工批 + 后台统一审计”是一套极清晰的企业落地样板。",
       "highlights": ["商业版不另收费", "name@agents.公司域名", "默认零权限按需授权"],
       "spokenText": "第五个话题是企业级办公和安全治理圈今天讨论度很高的新动作：Google Workspace 宣布全面上线 Gemini Agent，并且推出了叫 minis 的团队智能体机制。先说 Gemini Agent，它直接进驻 Gmail、文档、表格、幻灯片和聊天里，商业版不额外收附加费，可以在云端持续跑跨邮件和云盘的任务，起草完方案后停下来等人类点批准再发出。但真正有行业启发性的，是他们设计的团队 minis。以前企业在办公软件里用 AI 助手，最大难题是权限不敢给——如果 AI 直接顶着员工自己的账号干活，误删文件、越权看机密或者错发邮件，责任根本算不清。Google 的解法很干净：把每个团队 mini 当成一位有独立身份的“新员工”，直接给它发独立账号、独立云盘、日历，甚至专属的 agents 子域名企业邮箱。最关键的一条规则是“入职默认零权限”——你不主动把某份文档共享给它，它什么都看不见；改过的每一处都在文档历史里留痕，IT 管理员还能在后台统一做合规审计和花费管控。目前团队 mini 还在预览阶段，暂不支持医疗类的 HIPAA 合规。但如果你正在思考企业内部怎么给 Agent 划清身份、权限与审计边界，Google 这套设计很值得直接拿来做架构对照。",
-      "pauseAfterMs": 600
+      "pauseAfterMs": 600,
+      "storyboard": {
+        "template": "flow",
+        "eyebrow": "ENTERPRISE GOVERNANCE · 零权限安全沙箱",
+        "headline": "把团队 Agent 当「新员工」管：独立身份、默认零权限、全程留痕",
+        "nodes": [
+          {"id": "personal", "label": "Gemini Agent (个人)", "sub": "商业版免费 · 起草等人工批", "x": 28, "y": 44, "w": 220, "h": 80, "tone": "blue", "detail": "内嵌 Gmail/Docs/Sheets/Slides，云端跨文件执行，发件前暂停等批准"},
+          {"id": "risk", "label": "旧痛点：借员工账号", "sub": "越权 / 误删 / 权责不清", "x": 28, "y": 224, "w": 220, "h": 80, "tone": "danger", "detail": "AI 顶着员工个人身份干活，企业安全团队根本不敢放权"},
+          {"id": "mini", "label": "团队 mini 独立身份", "sub": "name@agents.公司域名", "x": 324, "y": 134, "w": 216, "h": 88, "tone": "accent", "detail": "独立账号 + 独立云盘 + 独立日历 + 专属子域名企业邮箱"},
+          {"id": "zero", "label": "入职默认零权限", "sub": "仅可见显式共享文档", "x": 616, "y": 44, "w": 218, "h": 80, "tone": "green", "detail": "最小权限原则：不共享就不可见，杜绝横向越权"},
+          {"id": "audit", "label": "IT 统一审计与预算", "sub": "编辑留痕 · 暂不支持 HIPAA", "x": 616, "y": 224, "w": 218, "h": 80, "tone": "amber", "detail": "文档历史逐条可查 + 后台合规与花费管控（预览期暂不含 HIPAA）"}
+        ],
+        "edges": [
+          {"id": "e1", "from": "risk", "to": "mini", "label": "身份隔离"},
+          {"id": "e2", "from": "personal", "to": "mini", "label": "团队升级"},
+          {"id": "e3", "from": "mini", "to": "zero", "label": "按需共享"},
+          {"id": "e4", "from": "mini", "to": "audit", "label": "留痕审计"}
+        ],
+        "beats": [
+          {"cueStart": 0, "cueEnd": 1, "label": "个人版：Gemini Agent", "caption": "进驻全家桶、商业版不加价，云端跑任务并在对外发出前等人批准", "highlightNodes": ["personal"], "highlightEdges": []},
+          {"cueStart": 2, "cueEnd": 3, "label": "核心难题：不敢放权", "caption": "AI 借用员工账号干活 → 误删、越权、责任完全算不清", "highlightNodes": ["risk"], "highlightEdges": ["e1"]},
+          {"cueStart": 4, "cueEnd": 4, "label": "团队 mini 独立入职", "caption": "发放独立账号、云盘、日历与 @agents 子域名企业邮箱", "highlightNodes": ["mini"], "highlightEdges": ["e1", "e2"]},
+          {"cueStart": 5, "cueEnd": 5, "label": "零权限 + 全程留痕", "caption": "默认什么都看不见，只看你共享的文件；修改全留痕、IT 控预算", "highlightNodes": ["mini", "zero", "audit"], "highlightEdges": ["e3", "e4"]},
+          {"cueStart": 6, "cueEnd": 7, "label": "合规边界与架构参考", "caption": "预览期暂不支持 HIPAA；极清晰的企业级 Agent 治理样板", "highlightNodes": ["audit", "zero"], "highlightEdges": ["e4"]}
+        ]
+      }
     },
     {
       "id": "google-ai-ultra-7-agents",
@@ -129,7 +299,24 @@
       "keyTakeaway": "独立月度额度不挤占主额度，但必须守住个人 gmail、每 7 天续期、严禁凭证转发三条防封红线。",
       "highlights": ["OpenCode / Amp / Pi / OpenClaw 等 7 款", "独立月度额度不加价", "严禁转发凭据防封号"],
       "spokenText": "第六个话题特别实用，专门讲给高频用终端编程工具的开发者听。Google 刚启动了一项为期三十天的官方试点，一直持续到 2027 年 1 月 9 日：只要你是个人 Google AI Ultra 订阅用户，现在可以在 Amp、OpenCode、OpenClaw、Pi、Hermes Agent、omp 和 Vercel 的 fx 这七款第三方编程工具里，直接用官方 OAuth 授权调用 Gemini 4 系列模型，而且享有一份跟 Antigravity 和 AI Studio 完全隔离的独立月度额度，不额外加价。过去很多人买了大厂订阅却只能在自家应用里用，想在顺手的开源命令行工具里跑，要么额外按 API 付高价，要么走灰色反代担惊受怕。这次等于官方把正门打开了一道缝。但同时也要把三条合规防封红线记牢：第一，仅限个人 gmail 账号，且不含联网搜索和生图能力；第二，授权每七天需要续期一次；第三，也是最关键的，官方明令禁止拿 Antigravity 的凭据去转发，也严禁把授权接到这七款名单之外的代理工具上。打算尝鲜的朋友，一定按官方入口老老实实授权，别踩封号红线。",
-      "pauseAfterMs": 600
+      "pauseAfterMs": 600,
+      "storyboard": {
+        "template": "matrix",
+        "eyebrow": "OFFICIAL PILOT · 截至 2027-01-09 (30 天)",
+        "headline": "个人 Ultra 订阅直连 7 款开源/CLI 工具 · 独立月度额度 + 3 条防封红线",
+        "cards": [
+          {"id": "c1", "title": "7 款白名单工具", "badge": "官方 OAuth", "tone": "blue", "points": ["Amp · OpenCode · OpenClaw", "Pi · Hermes Agent · omp", "Vercel fx"]},
+          {"id": "c2", "title": "独立隔离月度额度", "badge": "不加价", "tone": "green", "points": ["与 Antigravity / AI Studio 额度隔离", "告别昂贵 API 与灰色反代风险", "直连 Gemini 4 系列模型"]},
+          {"id": "c3", "title": "红线 1 & 2：账号与续期", "badge": "合规边界", "tone": "amber", "points": ["仅限个人 Gmail（不含搜索与生图）", "OAuth 授权每 7 天必须续期一次"]},
+          {"id": "c4", "title": "红线 3：严禁凭证转发", "badge": "高压线", "tone": "danger", "points": ["严禁转发 Antigravity 凭据", "严禁接入 7 款白名单之外的代理工具"]}
+        ],
+        "beats": [
+          {"cueStart": 0, "cueEnd": 1, "label": "官方白名单 + 独立额度", "caption": "30 天试点：7 款第三方编码工具官方 OAuth 直连 Gemini 4，独立额度不加价", "highlightNodes": ["c1", "c2"]},
+          {"cueStart": 2, "cueEnd": 3, "label": "终结灰色反代两难", "caption": "从前要么付高价 API、要么走灰色代理；现在官方开正门", "highlightNodes": ["c2"]},
+          {"cueStart": 4, "cueEnd": 4, "label": "3 条防封红线", "caption": "个人 Gmail 限制 · 7 天续期 · 严禁转发凭据或接名单外代理", "highlightNodes": ["c3", "c4"]},
+          {"cueStart": 5, "cueEnd": 5, "label": "尝鲜建议", "caption": "按官方入口老老实实授权，绝不碰凭据转发高压线", "highlightNodes": ["c1", "c4"]}
+        ]
+      }
     },
     {
       "id": "locally-uncensored",
@@ -151,7 +338,42 @@
         "durationSec": 68.028
       },
       "spokenText": "最后一个项目是今天 GitHub 总榜第七、单日新增五百零四星的 Locally Uncensored，最新版本 3.1.6。它解决的是一个非常接地气的痛点：很多人想在自己电脑上私密地跑本地大模型，既想聊天、又想生图生视频、还想偶尔当编码助手用，但真要自己搭起来，得同时折腾 Ollama、ComfyUI、Docker 加上一堆环境变量和配置文件，门槛直接劝退九成人。Locally Uncensored 的思路就是把这些全塞进一个开箱即用的跨平台桌面安装包里，Windows、Linux、Android 还有 Apple Silicon 的 Mac 都有对应包，本地运行零账号、零终端、零 Docker，而且在编码模式里还专门做了“先看 Diff 差异再确认落盘”的交互，本地显存不够时也允许按需切到云端 GPU。同样先交待清楚边界：这个项目本期也是资料介绍、还没做本地实机测试，Mac 苹果芯片版本目前官方标注为 Beta，跑本地视频模型对统一内存要求至少十二 GB 起步，另外它用的是 AGPL 3.0 协议，如果基于源码二次开发对外提供网络服务，要注意开源义务。当作本地多模态测试台或者研究桌面端多引擎封装，它很有参考价值。",
-      "pauseAfterMs": 600
+      "pauseAfterMs": 600,
+      "storyboard": {
+        "template": "compare",
+        "eyebrow": "ALL-IN-ONE DESKTOP · 单日 +504★ (未实测资料)",
+        "headline": "把 Ollama + ComfyUI + Docker 折叠进一个开箱即用桌面端",
+        "before": {
+          "title": "传统本地搭建：劝退九成人",
+          "badge": "配置地狱",
+          "items": [
+            {"id": "b1", "label": "Ollama / llama.cpp 手动拉模型", "sub": "终端命令与端口冲突"},
+            {"id": "b2", "label": "ComfyUI + 依赖环境折腾", "sub": "Python / CUDA / 节点报错"},
+            {"id": "b3", "label": "Docker + YAML + 环境变量", "sub": "多套后台难以联动维护"}
+          ]
+        },
+        "after": {
+          "title": "Locally Uncensored v3.1.6",
+          "badge": "零配置封装",
+          "items": [
+            {"id": "a1", "label": "对话 + 生图 + 生视频 + 编码四合一", "sub": "零账号 · 零终端 · 零 Docker"},
+            {"id": "a2", "label": "编码模式：先看 Diff 再确认落盘", "sub": "本地显存不足可按需切云端 GPU"},
+            {"id": "a3", "label": "边界注意：macOS Beta · ≥12GB 内存 · AGPL-3.0", "sub": "未实测；二开对外提供网络服务需遵守 AGPL 义务"}
+          ]
+        },
+        "kpis": [
+          {"label": "GitHub 日榜", "value": "#7 (+504★)", "tone": "accent"},
+          {"label": "跨平台支持", "value": "Win/Mac/Lin/And", "tone": "blue"},
+          {"label": "视频内存门槛", "value": "≥ 12GB", "tone": "amber"},
+          {"label": "开源协议", "value": "AGPL-3.0", "tone": "danger"}
+        ],
+        "beats": [
+          {"cueStart": 0, "cueEnd": 0, "label": "日榜第 7 亮相", "caption": "Locally Uncensored v3.1.6 · 单日 +504★", "mode": "both"},
+          {"cueStart": 1, "cueEnd": 1, "label": "痛点：本地多模态门槛太高", "caption": "同时折腾 Ollama + ComfyUI + Docker + YAML 劝退九成人", "mode": "before"},
+          {"cueStart": 2, "cueEnd": 2, "label": "开箱即用四合一桌面", "caption": "零账号/零终端/零 Docker · 编码先看 Diff · 支持切云端 GPU", "mode": "collapse"},
+          {"cueStart": 3, "cueEnd": 4, "label": "三条务实边界提醒", "caption": "未实测 · Mac 版 Beta · 本地视频需 ≥12GB 统一内存 · 注意 AGPL-3.0", "mode": "after"}
+        ]
+      }
     },
     {
       "id": "outro",
@@ -165,7 +387,22 @@
       "keyTakeaway": "动手试 OpenSpec 严格校验 + 复查自己现有 Agent 框架里哪些旧脚手架可以做减法。",
       "highlights": ["行动 1：试跑 OpenSpec", "行动 2：给旧 Agent 做减法审计"],
       "spokenText": "好了，以上就是 2026 年 12 月 10 日的全部七个精选话题。如果今天你只打算抽出十五分钟动手，我最推荐做两件事：第一，挑一个你正在维护的仓库，试跑一下 OpenSpec 的初始化和严格校验，亲手感受用 Markdown 规范给 AI 编码立规矩有多省心；第二，顺手检查一下你自己现有的 Agent 脚本，看看换上新一代模型之后，哪些老旧的外壳逻辑已经可以大刀阔斧删掉了。本期所有话题的一手原帖和 GitHub 仓库链接，都已经附在页面对应的章节卡片里。感谢收听 MXHan AI 日播，我们明天见。",
-      "pauseAfterMs": 0
+      "pauseAfterMs": 0,
+      "storyboard": {
+        "template": "checklist",
+        "eyebrow": "15-MIN ACTION LIST · 今日最划算的动手投入",
+        "headline": "听完别划走：今天最值得做的 2 件事",
+        "items": [
+          {"id": "act1", "step": "01", "title": "挑一个活跃仓库试跑 OpenSpec", "detail": "执行初始化 + 严格校验，体会用 Markdown 规范给多款 AI 编码助手立规矩", "tag": "10 分钟 · 立规矩", "tone": "accent"},
+          {"id": "act2", "step": "02", "title": "给现有 Agent 脚本做一次「减法审计」", "detail": "对照新模型能力，把过时的细碎工具封装、死板状态机和冗长提示词整块删掉", "tag": "5 分钟 · 做减法", "tone": "green"},
+          {"id": "act3", "step": "03", "title": "一手来源已全部附在各章节卡片", "detail": "随时切回任意章节点击节点或「查看一手来源」继续深挖", "tag": "持续回看", "tone": "blue"}
+        ],
+        "beats": [
+          {"cueStart": 0, "cueEnd": 0, "label": "全集回顾", "caption": "2026-12-10 全部 7 个精选话题播报完毕", "highlightNodes": []},
+          {"cueStart": 1, "cueEnd": 1, "label": "15 分钟双行动项", "caption": "① 试跑 OpenSpec 严格校验  ② 审计并删掉旧 Agent 冗余脚手架", "highlightNodes": ["act1", "act2"]},
+          {"cueStart": 2, "cueEnd": 3, "label": "来源归档 · 明天见", "caption": "全部一手原帖与 GitHub 仓库链接已在对应章节卡片就绪", "highlightNodes": ["act1", "act2", "act3"]}
+        ]
+      }
     }
   ]
 }

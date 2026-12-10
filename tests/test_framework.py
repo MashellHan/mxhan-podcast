@@ -13,6 +13,7 @@ from podcast_studio.profile import load_profile
 from podcast_studio.selector import select_candidates
 from podcast_studio.site import build_episode_page, build_root_redirect_and_rss
 from podcast_studio.sources import collect_sources
+from podcast_studio.storyboard import resolve_storyboard_beats, validate_storyboard
 from podcast_studio.tts import apply_pronunciation_map
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -127,6 +128,30 @@ class PodcastFrameworkTests(unittest.TestCase):
             self.assertTrue((site_root / "index.html").is_file())
             rss = (site_root / "feed.xml").read_text(encoding="utf-8")
             self.assertIn("<enclosure url=\"https://mxhan.com/podcast/20261210/media/full.mp3\"", rss)
+
+    def test_storyboard_validation_and_cue_resolution(self) -> None:
+        sb = {
+            "template": "flow",
+            "nodes": [{"id": "n1", "label": "A", "x": 10, "y": 10, "w": 120, "h": 60}],
+            "edges": [],
+            "beats": [
+                {"cueStart": 0, "cueEnd": 0, "label": "开场", "caption": "第一句", "highlightNodes": ["n1"]},
+                {"cueStart": 1, "cueEnd": 1, "label": "收尾", "caption": "第二句", "highlightNodes": ["n1"]},
+            ],
+        }
+        self.assertEqual(validate_storyboard("seg1", sb), [])
+        cues = [
+            {"startSec": 0.1, "endSec": 5.0, "text": "a"},
+            {"startSec": 5.0, "endSec": 12.0, "text": "b"},
+        ]
+        resolved = resolve_storyboard_beats(sb, cues, 12.5)
+        self.assertIsNotNone(resolved)
+        self.assertEqual(resolved["beats"][0]["startSec"], 0.0)
+        self.assertEqual(resolved["beats"][1]["startSec"], 5.0)
+        self.assertEqual(resolved["beats"][1]["endSec"], 12.5)
+
+        bad_errs = validate_storyboard("bad", {"template": "unknown", "beats": []})
+        self.assertGreaterEqual(len(bad_errs), 2)
 
 
 if __name__ == "__main__":

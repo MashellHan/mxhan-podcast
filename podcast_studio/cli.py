@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from podcast_studio.pipeline import build_episode, run_ingest
+from podcast_studio.pipeline import build_episode, rebuild_site_from_script, run_ingest
 
 
 def main() -> None:
@@ -24,6 +24,10 @@ def main() -> None:
     p_build.add_argument("--brief", help="Optional brief.json path for candidate counts")
     p_build.add_argument("--site-out", default="./output/site", help="Static site output root")
     p_build.add_argument("--work-dir", default="./output/work", help="Working directory for intermediate audio")
+
+    p_site = sub.add_parser("render-site", help="Re-render interactive courseware webpage from script.json using existing audio")
+    p_site.add_argument("--script", required=True, help="Path to episode script JSON")
+    p_site.add_argument("--site-out", default="./output/site", help="Static site output root")
 
     args = parser.parse_args()
     if args.command == "ingest":
@@ -46,6 +50,16 @@ def main() -> None:
             f"total={manifest['audioMetrics']['totalDurationSec']}s "
             f"lufs={manifest['audioMetrics']['integratedLufs']} "
             f"mp3={manifest['fullAudio']['src']}"
+        )
+    elif args.command == "render-site":
+        manifest = rebuild_site_from_script(
+            script_path=Path(args.script),
+            site_root=Path(args.site_out),
+        )
+        sb_count = sum(1 for s in manifest["segments"] if s.get("storyboard"))
+        print(
+            f"[render-site] date={manifest['date']} mode={manifest['mode']} "
+            f"segments={len(manifest['segments'])} storyboards={sb_count}"
         )
 
 

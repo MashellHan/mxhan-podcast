@@ -20,6 +20,7 @@ from podcast_studio.profile import load_profile
 from podcast_studio.selector import select_candidates
 from podcast_studio.site import build_episode_page, build_root_redirect_and_rss
 from podcast_studio.sources import collect_sources
+from podcast_studio.storyboard import resolve_storyboard_beats, validate_storyboard
 from podcast_studio.tts import synthesize_segment
 
 
@@ -122,6 +123,12 @@ def build_episode(
     if not raw_segments:
         raise ValueError(f"Script {script_path} contains no segments")
 
+    sb_errors: list[str] = []
+    for seg in raw_segments:
+        sb_errors.extend(validate_storyboard(str(seg.get("id", "?")), seg.get("storyboard")))
+    if sb_errors:
+        raise ValueError("Storyboard validation failed:\n- " + "\n- ".join(sb_errors))
+
     for idx, seg in enumerate(raw_segments):
         seg_id = str(seg["id"])
         seg_kind = str(seg.get("kind", "topic"))
@@ -161,6 +168,7 @@ def build_episode(
         pause_ms = int(seg.get("pauseAfterMs", 550))
         concat_plan.append((norm_mp3, pause_ms, stinger_before))
 
+        resolved_sb = resolve_storyboard_beats(seg.get("storyboard"), cues, duration_sec)
         segments_manifest.append(
             {
                 "id": seg_id,
@@ -183,6 +191,7 @@ def build_episode(
                 "sourceLabel": seg.get("sourceLabel", ""),
                 "sourceItemId": seg.get("sourceItemId", ""),
                 "videoCandidate": seg.get("videoCandidate"),
+                "storyboard": resolved_sb,
             }
         )
 
@@ -232,6 +241,57 @@ def build_episode(
     }
 
     manifest_path = ep_site_dir / "episode.json"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    build_episode_page(manifest, ep_site_dir)
+
+    all_manifests = [
+        json.loads(p.read_text(encoding="utf-8"))
+        for p in sorted(site_root.glob("*/episode.json"))
+        if p.is_file()
+    ]
+    build_root_redirect_and_rss(all_manifests, site_root)
+    return manifest
+
+
+def rebuild_site_from_script(
+    script_path: Path,
+    site_root: Path,
+) -> dict[str, Any]:
+    """Fast editorial rebuild: re-apply storyboard/copy edits onto existing built audio without re-running TTS."""
+    script = json.loads(script_path.read_text(encoding="utf-8"))
+    edition_date = str(script["date"])
+    slug = edition_date.replace("-", "")
+    ep_site_dir = site_root / slug
+    manifest_path = ep_site_dir / "episode.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Existing episode manifest not found: {manifest_path}; run full build first")
+
+    sb_errors: list[str] = []
+    for seg in script.get("segments", []):
+        sb_errors.extend(validate_storyboard(str(seg.get("id", "?")), seg.get("storyboard")))
+    if sb_errors:
+        raise ValueError("Storyboard validation failed:\n- " + "\n- ".join(sb_errors))
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    script_by_id = {str(s["id"]): s for s in script.get("segments", [])}
+    manifest["title"] = script.get("title", manifest["title"])
+    manifest["summary"] = script.get("summary", manifest["summary"])
+    manifest["schemaVersion"] = max(int(manifest.get("schemaVersion", 1)), int(script.get("schemaVersion", 2)))
+    manifest["mode"] = "courseware" if any(s.get("storyboard") for s in script.get("segments", [])) else manifest.get("mode", "audio-only")
+
+    for seg_m in manifest.get("segments", []):
+        src_seg = script_by_id.get(seg_m["id"])
+        if not src_seg:
+            continue
+        for field in ("title", "category", "whatItIs", "problemSolved", "keyTakeaway", "highlights", "sourceUrl", "sourceLabel"):
+            if field in src_seg:
+                seg_m[field] = src_seg[field]
+        seg_m["storyboard"] = resolve_storyboard_beats(
+            src_seg.get("storyboard"),
+            seg_m.get("cues", []),
+            float(seg_m.get("durationSec", 0.0)),
+        )
+
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     build_episode_page(manifest, ep_site_dir)
 
