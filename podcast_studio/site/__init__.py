@@ -392,6 +392,74 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     }
     .s-dot.active { width: 22px; background: var(--accent); }
 
+    /* Stage Play Overlay — large, clear play trigger on the animation canvas when paused */
+    .stage-play-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 14, 20, 0.22);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      transition: opacity .24s ease, visibility .24s ease;
+    }
+    html[data-theme="light"] .stage-play-overlay {
+      background: rgba(246, 244, 239, 0.34);
+    }
+    .stage-play-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .stage-play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 28px 15px 22px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      cursor: pointer;
+      box-shadow: 0 14px 36px var(--accent-glow), 0 6px 18px rgba(0, 0, 0, 0.24);
+      transition: transform .18s cubic-bezier(.22, 1, .36, 1), box-shadow .18s ease, filter .18s ease;
+    }
+    .stage-play-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 18px 42px var(--accent-glow), 0 10px 24px rgba(0, 0, 0, 0.3);
+      filter: brightness(1.04);
+    }
+    .stage-play-btn:active {
+      transform: translateY(0) scale(0.99);
+    }
+    .stage-play-btn .sp-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .stage-play-btn .sp-icon svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      transform: translateX(1px);
+    }
+    html[data-theme="dark"][data-show-theme="blueprint-github"] .stage-play-btn {
+      color: #06141a;
+      border-color: rgba(6, 20, 26, 0.16);
+    }
+    html[data-theme="dark"][data-show-theme="blueprint-github"] .stage-play-btn .sp-icon {
+      background: rgba(6, 20, 26, 0.16);
+    }
+
     /* Live Subtitle Band — 30% smaller, holds 1-2 comfortable lines */
     .subtitle-band {
       flex-shrink: 0;
@@ -1157,6 +1225,14 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         <div class="visual-stage" id="visualStage">
           <div class="scene-dots" id="sceneDots"></div>
           <div id="sceneMount"></div>
+          <div class="stage-play-overlay" id="stagePlayOverlay">
+            <button class="stage-play-btn" id="stagePlayBtn" type="button" aria-label="开始播放播客">
+              <span class="sp-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
+              </span>
+              <span id="stagePlayLabel">点击开始播放</span>
+            </button>
+          </div>
         </div>
 
         <div class="subtitle-band" aria-live="polite">
@@ -1239,6 +1315,9 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       const followBtn = document.getElementById('followBtn');
 
       const playBtn = document.getElementById('playBtn');
+      const stagePlayOverlay = document.getElementById('stagePlayOverlay');
+      const stagePlayBtn = document.getElementById('stagePlayBtn');
+      const stagePlayLabel = document.getElementById('stagePlayLabel');
       const prevBtn = document.getElementById('prevBtn');
       const nextBtn = document.getElementById('nextBtn');
       const speedBtn = document.getElementById('speedBtn');
@@ -1803,6 +1882,12 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         const pos = (meta.offsets[currentSegIdx] || 0) + cur;
         timeReadout.textContent = `${fmt(pos)} / ${fmt(meta.totalSec)}`;
         playBtn.textContent = media.paused ? '▶ 播放' : '⏸ 暂停';
+        if (stagePlayOverlay) {
+          stagePlayOverlay.classList.toggle('hidden', !media.paused);
+          if (stagePlayLabel) {
+            stagePlayLabel.textContent = pos > 0.5 ? '继续播放' : '点击开始播放';
+          }
+        }
 
         segFillEls.forEach(({ barSeg, fill }, i) => {
           barSeg.classList.toggle('done', i < currentSegIdx);
@@ -2002,11 +2087,18 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         });
       });
 
-      playBtn.addEventListener('click', () => {
+      function togglePlayback() {
         const m = activeMedia();
         if (m.paused) m.play().catch(() => {});
         else m.pause();
-      });
+      }
+      playBtn.addEventListener('click', togglePlayback);
+      if (stagePlayBtn) stagePlayBtn.addEventListener('click', togglePlayback);
+      if (stagePlayOverlay) {
+        stagePlayOverlay.addEventListener('click', (e) => {
+          if (e.target === stagePlayOverlay) togglePlayback();
+        });
+      }
       prevBtn.addEventListener('click', () => stepChapter(-1));
       nextBtn.addEventListener('click', () => stepChapter(1));
       speedBtn.addEventListener('click', () => {
