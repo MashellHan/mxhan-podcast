@@ -2415,7 +2415,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
           window.parent.postMessage(message, target || '*');
         };
         window.addEventListener('message', (event) => {
-          if (event.source !== window.parent || !/^http:\/\/127\.0\.0\.1:(?:8799|18799|28799|5199)$/.test(event.origin)) return;
+          if (event.source !== window.parent || !/^http:\\/\\/127\\.0\\.0\\.1:(?:8799|18799|28799|5199)$/.test(event.origin)) return;
           const message = event.data;
           if (!message || message.visualcast !== 1 || message.type !== 'challenge'
             || typeof message.nonce !== 'string'
