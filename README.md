@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎙️ VisualPod
+# 🎙️ VisualCast
 
 **把每天的资讯流变成「带同步动画板书、实时字幕、全集跟读」的交互式视觉播客**
 
@@ -9,21 +9,21 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-mxhan.com%2Fpodcast-f97316?style=for-the-badge&logo=cloudflare&logoColor=white)](https://mxhan.com/podcast/)
 [![RSS Feed](https://img.shields.io/badge/RSS-2.0%20Podcast-0284c7?style=for-the-badge&logo=rss&logoColor=white)](https://mxhan.com/podcast/feed.xml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
-[![Zero Video Render](https://img.shields.io/badge/Render-SVG%2FHTML%20Real--Time-10b981?style=for-the-badge)](#why-visualpod)
+[![Zero Video Render](https://img.shields.io/badge/Render-SVG%2FHTML%20Real--Time-10b981?style=for-the-badge)](#-%E4%BB%80%E4%B9%88%E6%98%AF-visualcast)
 
 <br />
 
-<img src="docs/images/hero-studio-dark.png" alt="VisualPod Studio Dark Mode — 3-Show Daily Interactive Podcast" width="100%" />
+<img src="docs/images/hero-studio-dark.png" alt="VisualCast Studio Dark Mode — 3-Show Daily Interactive Podcast" width="100%" />
 
 </div>
 
 ---
 
-## ✨ 什么是 VisualPod？
+## ✨ 什么是 VisualCast？
 
 传统播客只能「盲听」，传统知识视频渲染慢、成本高、难以每日全自动出片。
 
-**VisualPod** 提供了一种更轻、更清晰的新形态：以**广播级口播音频 + 逐句毫秒时间戳**为驱动，在浏览器里实时渲染多场景交互式动画课件（架构数据流、前后对比、关键指标卡、原始实测图表、KOL 观点聚光卡），同时提供**同步单句字幕**、**一日多档节目清单**与**全集可滚动自动跟随文稿**。
+**VisualCast** 提供了一种更轻、更清晰的新形态：以**广播级口播音频 + 逐句毫秒时间戳**为驱动，在浏览器里实时渲染多场景交互式动画课件（架构数据流、前后对比、关键指标卡、原始实测图表、KOL 观点聚光卡），同时提供**同步单句字幕**、**一日多档节目清单**与**全集可滚动自动跟随文稿**。
 
 | 核心指标 | 实测表现（2026-12-10 线上首发） |
 | :--- | :--- |
@@ -82,7 +82,7 @@ flowchart LR
 ### 目录结构
 
 ```text
-visual-pod/
+visualcast/
 ├── config/profiles/     # 节目配置（daily-x / github-trending / kol-radar / 自定义模板）
 ├── podcast_studio/
 │   ├── sources/         # 可插拔数据源适配器（Daily X / GitHub / RSS / JSON）
@@ -101,8 +101,8 @@ visual-pod/
 ## 🚀 快速上手
 
 ```bash
-git clone https://github.com/MashellHan/visual-pod.git
-cd visual-pod
+git clone https://github.com/MashellHan/visualcast.git
+cd visualcast
 python3 -m venv .venv && .venv/bin/pip install -e .
 
 # 1. 运行单元测试
