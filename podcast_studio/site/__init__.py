@@ -2406,6 +2406,25 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       });
 
       loadProgramSegment(0, 0, false, 0);
+
+      // OpenMausBot WholePage iframe handshake (same challenge/ready protocol as Daily X & GitHub Activity)
+      if (window.parent !== window) {
+        const announce = (type, nonce, target) => {
+          const message = { visualcast: 1, type, path: window.location.pathname };
+          if (nonce) message.nonce = nonce;
+          window.parent.postMessage(message, target || '*');
+        };
+        window.addEventListener('message', (event) => {
+          if (event.source !== window.parent || !/^http:\\/\\/127\\.0\\.0\\.1:(?:8799|18799|28799|5199)$/.test(event.origin)) return;
+          const message = event.data;
+          if (!message || message.visualcast !== 1 || message.type !== 'challenge'
+            || typeof message.nonce !== 'string'
+            || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(message.nonce)) return;
+          announce('ready', message.nonce, event.origin);
+        });
+        window.addEventListener('pagehide', () => announce('leaving'));
+        window.addEventListener('pageshow', () => announce('shown'));
+      }
     })();
   </script>
 </body>
