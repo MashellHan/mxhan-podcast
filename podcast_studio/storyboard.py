@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 SUPPORTED_SCENE_TYPES = frozenset(
-    {"hero", "flow", "compare", "metrics", "matrix", "checklist", "media", "callout", "topics"}
+    {"hero", "flow", "compare", "metrics", "matrix", "checklist", "media", "callout", "topics", "kol_quote"}
 )
 SUPPORTED_LEGACY_TEMPLATES = frozenset({"flow", "compare", "metrics", "checklist", "matrix"})
 
@@ -120,6 +120,8 @@ def validate_storyboard(segment_id: str, storyboard: dict[str, Any] | None) -> l
                 errors.append(f"Segment '{segment_id}' scene[{idx}]: 'metrics' scene requires 'metrics'")
             if st == "topics" and not (sc.get("topics") or []):
                 errors.append(f"Segment '{segment_id}' scene[{idx}]: 'topics' scene requires 'topics'")
+            if st == "kol_quote" and not sc.get("quote"):
+                errors.append(f"Segment '{segment_id}' scene[{idx}]: 'kol_quote' scene requires 'quote'")
         return errors
 
     tpl = storyboard.get("template")

@@ -32,7 +32,12 @@ class PodcastFrameworkTests(unittest.TestCase):
 
         kol_profile = load_profile(REPO_ROOT / "config/profiles/kol-radar.json")
         self.assertEqual(kol_profile["profileId"], "kol-radar")
-        self.assertGreaterEqual(len(kol_profile["interests"]["watchlist"]), 8)
+        self.assertGreaterEqual(len(kol_profile["interests"]["watchlist"]), 20)
+
+        dx_profile = load_profile(REPO_ROOT / "config/profiles/daily-x.json")
+        self.assertEqual(dx_profile["profileId"], "daily-x")
+        gh_profile = load_profile(REPO_ROOT / "config/profiles/github-trending.json")
+        self.assertEqual(gh_profile["profileId"], "github-trending")
 
     def test_custom_json_source_and_selector_filtering(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

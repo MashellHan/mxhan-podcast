@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "profileId": "github-trending",
+  "show": {
+    "id": "github-trending",
+    "title": "GitHub 热门项目",
+    "tagline": "开源实测 · 架构拆解 · 踩坑边界",
+    "subtitle": "5–15 分钟深拆当日最值得动手的开源项目与本地实测结论",
+    "theme": "blueprint-github",
+    "hostName": "大雄早报主播",
+    "language": "zh-CN",
+    "siteBaseUrl": "https://mxhan.com/podcast",
+    "mode": "courseware"
+  },
+  "interests": {
+    "domain": "GitHub Open Source & Engineering",
+    "focusKeywords": [
+      "CLI", "Agent", "MCP", "Skill", "Memory", "Local", "Rust",
+      "TypeScript", "Python", "架构", "开源", "实测", "规范"
+    ],
+    "excludePatterns": ["awesome-list", "纯搬运合集", "无代码模板"]
+  },
+  "editorial": {
+    "minItems": 3,
+    "maxItems": 7,
+    "minItemDurationSec": 30,
+    "maxItemDurationSec": 180,
+    "targetTotalDurationSec": 600,
+    "maxTotalDurationSec": 960,
+    "minVideoItems": 1,
+    "maxVideoItems": 3,
+    "requireExplainerStructure": true
+  },
+  "voice": {
+    "engine": "edge_tts",
+    "defaultSpeaker": "host",
+    "speakers": {
+      "host": { "voice": "zh-CN-YunyangNeural", "rate": "+4%", "pitch": "+0Hz" }
+    },
+    "targetLufs": -16.0,
+    "truePeakDb": -1.5,
+    "lra": 11.0,
+    "pronunciationMap": {
+      "OpenSpec": "Open Spec",
+      "CLI": "C L I",
+      "MCP": "M C P",
+      "CI": "C I",
+      "PR": "P R",
+      "RAG": "RAG"
+    }
+  },
+  "sources": [
+    {
+      "id": "xreport-github-managed",
+      "type": "xreport_github_managed",
+      "enabled": true,
+      "weight": 1.3,
+      "config": {
+        "editionsDir": "/Users/mengxionghan/workspace/xreport-magazine/content/github-managed/content/editions"
+      }
+    }
+  ]
+}

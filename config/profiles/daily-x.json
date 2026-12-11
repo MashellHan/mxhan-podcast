@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "profileId": "daily-x",
+  "show": {
+    "id": "daily-x",
+    "title": "X 日报",
+    "tagline": "前沿发布 · 行业风向 · 一手研究",
+    "subtitle": "5–15 分钟精选当日 X 上最具含金量的 AI 与科技核心信号",
+    "theme": "editorial-x",
+    "hostName": "大雄早报主播",
+    "language": "zh-CN",
+    "siteBaseUrl": "https://mxhan.com/podcast",
+    "mode": "courseware"
+  },
+  "interests": {
+    "domain": "AI & Tech Daily X",
+    "focusKeywords": [
+      "OpenAI", "Anthropic", "Claude", "Gemini", "Codex", "Agent", "MCP",
+      "Coding", "Workspace", "DeepMind", "研究", "发布", "架构", "实测"
+    ],
+    "excludePatterns": ["抽奖", "转发抽奖", "营销软文", "纯情绪口水战"]
+  },
+  "editorial": {
+    "minItems": 4,
+    "maxItems": 8,
+    "minItemDurationSec": 30,
+    "maxItemDurationSec": 180,
+    "targetTotalDurationSec": 600,
+    "maxTotalDurationSec": 960,
+    "minVideoItems": 0,
+    "maxVideoItems": 2,
+    "requireExplainerStructure": true
+  },
+  "voice": {
+    "engine": "edge_tts",
+    "defaultSpeaker": "host",
+    "speakers": {
+      "host": { "voice": "zh-CN-YunyangNeural", "rate": "+4%", "pitch": "+0Hz" }
+    },
+    "targetLufs": -16.0,
+    "truePeakDb": -1.5,
+    "lra": 11.0,
+    "pronunciationMap": {
+      "OpenAI": "OpenAI",
+      "Anthropic": "Anthropic",
+      "CLI": "C L I",
+      "CAD": "C A D",
+      "MCP": "M C P",
+      "AOT": "A O T"
+    }
+  },
+  "sources": [
+    {
+      "id": "xreport-daily-x",
+      "type": "xreport_daily_x",
+      "enabled": true,
+      "weight": 1.2,
+      "config": {
+        "editionsDir": "/Users/mengxionghan/workspace/xreport-magazine/content/editions"
+      }
+    }
+  ]
+}

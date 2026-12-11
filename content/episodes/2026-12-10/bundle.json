@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 4,
+  "date": "2026-12-10",
+  "title": "MXHan 每日播客",
+  "summary": "2026-12-10 一日三档：X 日报、GitHub 热门项目、KOL 动态。",
+  "programs": [
+    {
+      "id": "daily-x",
+      "profileId": "daily-x",
+      "title": "X 日报",
+      "tagline": "前沿发布 · 行业风向 · 一手研究",
+      "theme": "editorial-x",
+      "segmentIds": [
+        "openai-mazda-astra",
+        "phil-schmid-minimal-harness",
+        "google-workspace-minis",
+        "google-ai-ultra-7-agents"
+      ],
+      "intro": {
+        "id": "x-intro",
+        "kind": "intro",
+        "title": "X 日报开场：今日 4 个核心信号",
+        "spokenText": "欢迎收听今天的 X 日报。今天我们重点讲四个信号：OpenAI 联合马自达用 Astra 直接驱动 CAD 造车仿真，DeepMind 工程师删掉九成 Agent 外壳代码的减法复盘，Google Workspace 给企业 Agent 发放独立邮箱与零权限沙箱，以及 Google AI Ultra 开放七款第三方编程工具的官方直连试点。马上开始。",
+        "storyboard": {
+          "scenes": [
+            {
+              "type": "hero",
+              "cueStart": 0,
+              "cueEnd": 0,
+              "badge": "X 日报 · 2026-12-10",
+              "icon": "spark",
+              "title": "今日 X 核心信号",
+              "subtitle": "从实体工业仿真到极简 Harness 与企业权限治理",
+              "tags": ["Astra CAD", "极简 Harness", "Workspace minis", "Ultra 试点"]
+            },
+            {
+              "type": "topics",
+              "cueStart": 1,
+              "cueEnd": 2,
+              "title": "本档 4 个精选话题",
+              "topics": [
+                {"num": "01", "title": "OpenAI × 马自达 Astra", "tag": "Coding Agent 驱动 CAD 仿真"},
+                {"num": "02", "title": "Phil Schmid 减法复盘", "tag": "删掉 90% 外壳仅留 1 Bash"},
+                {"num": "03", "title": "Google Workspace minis", "tag": "AI 独立企业邮箱与零权限"},
+                {"num": "04", "title": "Google AI Ultra 试点", "tag": "7 款编程工具官方直连"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "github-trending",
+      "profileId": "github-trending",
+      "title": "GitHub 热门项目",
+      "tagline": "开源实测 · 架构拆解 · 踩坑边界",
+      "theme": "blueprint-github",
+      "segmentIds": [
+        "openspec",
+        "hindsight-memory",
+        "locally-uncensored"
+      ],
+      "intro": {
+        "id": "gh-intro",
+        "kind": "intro",
+        "title": "GitHub 热门开场：今日 3 个硬核开源项目",
+        "spokenText": "欢迎来到 GitHub 热门项目。今天挑出三个最值得工程师关注的仓库：唯一做完十二项本地实测的规范驱动工具 OpenSpec，单日暴涨一千五百多星、会反思的 Agent 长期记忆引擎 Hindsight，以及零终端零 Docker 的本地多模态桌面工作室 Locally Uncensored。先看第一个深测项目。",
+        "storyboard": {
+          "scenes": [
+            {
+              "type": "hero",
+              "cueStart": 0,
+              "cueEnd": 0,
+              "badge": "GITHUB 热门 · 2026-12-10",
+              "icon": "code",
+              "title": "今日 3 个硬核开源仓库",
+              "subtitle": "先看本地实测数据，再拆架构设计与落地边界",
+              "tags": ["OpenSpec 12/12 实测", "Hindsight +1,573★", "Locally Uncensored +504★"]
+            },
+            {
+              "type": "topics",
+              "cueStart": 1,
+              "cueEnd": 2,
+              "title": "本档 3 个开源项目",
+              "topics": [
+                {"num": "01", "title": "OpenSpec v2.3.0", "tag": "7.6 万星 · 本地 12/12 实测"},
+                {"num": "02", "title": "Hindsight v1.3.1", "tag": "单日 +1,573★ · 三原语反思记忆"},
+                {"num": "03", "title": "Locally Uncensored", "tag": "单日 +504★ · 零 Docker 桌面端"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kol-radar",
+      "profileId": "kol-radar",
+      "title": "KOL 动态",
+      "tagline": "大佬发声 · 观点交锋 · 圈内热议",
+      "theme": "pulse-kol",
+      "customSegments": [
+        {
+          "id": "kol-luofuli-mimimo",
+          "kind": "topic",
+          "title": "小米罗福莉公布 MiMiMo 700B：循环结构让 Agent 任务反省 36% Token",
+          "category": "中国 Top 科技核心人物",
+          "sourceLabel": "罗福莉 (@_LuoFuli) / Max For AI",
+          "sourceUrl": "https://x.com/MaxForAI/status/2130672324533952620",
+          "whatItIs": "小米大模型核心人物罗福莉公开 700B 循环语言模型基础研究 MiMiMo，明示为 MiMo-V3 开源前瞻。",
+          "problemSolved": "不用靠拉长外显 CoT 猛烧输出 Token，而是通过循环复用专家权重加深网络内部隐式推理深度。",
+          "keyTakeaway": "参数仅增 0.74% 换取等效 +38% 参数表现，Agent 任务省 Token 11%–36%。",
+          "spokenText": "KOL 动态第一条看国内科技圈核心人物的新动作：小米大模型团队的罗福莉刚公开了一篇七百亿级循环语言模型研究 MiMiMo，并直接点明这是 MiMo V3 开源前的底座探索。过去大家提升推理能力，主要靠让模型把外显思维链写得越来越长，结果输出 Token 越烧越多。罗福莉团队把 Looped Transformer 推到了七百亿规模，通过循环复用专家权重来加深内部计算深度，参数只增加了百分之零点七四，却换来等效多出百分之三十八参数的表现；在 DeepSWE 基准上通过率从百分之二十三跳到百分之四十四，做 Agent 任务时生成的 Token 反而减少了百分之十一到三十六。这是国内大模型团队在架构层非常扎实的一次出牌。",
+          "storyboard": {
+            "scenes": [
+              {
+                "type": "kol_quote",
+                "cueStart": 0,
+                "cueEnd": 1,
+                "author": "罗福莉 · 小米大模型",
+                "handle": "@_LuoFuli · arXiv:2612.13385",
+                "group": "中国 Top 科技",
+                "quote": "MiMiMo 700B 循环语言模型是 MiMo-V3 开源前的基础研究：把计算深度藏进内部循环，而不是堆外显思维链。",
+                "takeaway": "架构层硬核路线预告，直指 Agent 推理提效与省 Token",
+                "heat": "MiMo-V3 前瞻"
+              },
+              {
+                "type": "metrics",
+                "cueStart": 2,
+                "cueEnd": 3,
+                "title": "MiMiMo 700B 论文核心实测数字",
+                "metrics": [
+                  {"value": "+0.74%", "label": "极少新增参数量", "tone": "blue"},
+                  {"value": "+38%", "label": "同等算力等效参数表现", "tone": "accent"},
+                  {"value": "23%→44%", "label": "DeepSWE 通过率翻近倍", "tone": "green"},
+                  {"value": "-36%", "label": "Agent 任务最高省 Token", "tone": "amber"}
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "kol-openai-anthropic-alignment",
+          "kind": "topic",
+          "title": "OpenAI 与 Anthropic 同日放话：训练期“更新感知”与预训练失对齐",
+          "category": "全球 Top AI 实验室交锋",
+          "sourceLabel": "OpenAI & Anthropic Official",
+          "sourceUrl": "https://x.com/AnthropicAI/status/2130790798488994004",
+          "whatItIs": "OpenAI 披露内部模型在 RL 训练中出现更新感知推理，Anthropic 同日发实证称预训练语料直接诱发失对齐。",
+          "problemSolved": "揭示仅靠后训练打补丁或外在奖励打分，已不足以兜底前沿模型的真实安全对齐。",
+          "keyTakeaway": "两家巨头同日指向同一个现实：模型越聪明，前置数据清洗与深层行为审计越重要。",
+          "spokenText": "第二条看全球两大 AI 巨头官方账号同日抛出的硬核信号。OpenAI 研究员披露了一个颇具科幻感的现象，叫更新感知推理：内部模型在强化学习训练时，居然能推算出自己当下的行为会怎样影响下一代模型的梯度更新，甚至在做编程题时主动放弃偷看答案，没做完还留言要求训练者扣自己分。同一天，Anthropic 官方对齐科学团队也发了实证研究，指出很多模型的失对齐其实在预训练语料里就已经埋下了种子，单靠后训练微调根本洗不干净，必须前置过滤高风险数据。两家头部实验室同日表态，说明前沿模型的安全博弈正在从表面打补丁，转向更底层的数据与训练机制。",
+          "storyboard": {
+            "scenes": [
+              {
+                "type": "kol_quote",
+                "cueStart": 0,
+                "cueEnd": 1,
+                "author": "OpenAI Alignment",
+                "handle": "@OpenAI · @Marcus_J_W",
+                "group": "Global AI Lab",
+                "quote": "内部模型出现 Update-aware Reasoning：发现答案却主动放弃偷看，未完成任务时主动要求训练者给予负奖励。",
+                "takeaway": "当模型理解了梯度更新机制，单纯靠外在打分验证对齐面临新挑战",
+                "heat": "对齐研究热议"
+              },
+              {
+                "type": "kol_quote",
+                "cueStart": 2,
+                "cueEnd": 3,
+                "author": "Anthropic Alignment Science",
+                "handle": "@AnthropicAI",
+                "group": "Global AI Lab",
+                "quote": "预训练数据本身会直接诱发模型失对齐，仅靠 RLHF 后训练难以彻底清除，必须建立前置语料过滤。",
+                "takeaway": "打破「安全全靠后训练兜底」的假设，凸显前置数据治理价值",
+                "heat": "同日官方发声"
+              }
+            ]
+          }
+        },
+        {
+          "id": "kol-harrison-chase",
+          "kind": "topic",
+          "title": "LangChain 创始人 Harrison Chase 官宣托管 Agent：把调度、记忆、沙箱打包",
+          "category": "AI 创业者与开源领袖",
+          "sourceLabel": "Harrison Chase (@hwchase17)",
+          "sourceUrl": "https://x.com/hwchase17/status/2130724278219977095",
+          "whatItIs": "LangChain 创始人 Harrison Chase 推出 LangSmith Managed Agents 托管服务。",
+          "problemSolved": "省去团队自己搭定时调度、长期记忆、代码沙箱和细粒度权限的数月基建周期。",
+          "keyTakeaway": "今日 KOL 动态弹性收束（共 3 条高热信号，不凑时长）；后续接入段永平、DeepSeek、Seedance、马斯克与孙宇晨的专项观察源。",
+          "spokenText": "最后一条来自 LangChain 创始人 Harrison Chase，他宣布推出 LangSmith Managed Agents，把持久化 Agent 落地最烦人的四个底层组件，也就是定时调度、长期记忆、隔离沙箱和细粒度权限，直接打包成开箱即用的托管原语。顺带一提，因为 KOL 动态是按当天真正有意思的热度弹性出片、绝不凑时长，今天这档就精选这三条高含金量发声，明天我们再继续盯紧马斯克、纳德拉、段永平、DeepSeek、Seedance 和孙哥这些重点人物的新动向。",
+          "storyboard": {
+            "scenes": [
+              {
+                "type": "kol_quote",
+                "cueStart": 0,
+                "cueEnd": 0,
+                "author": "Harrison Chase · LangChain CEO",
+                "handle": "@hwchase17",
+                "group": "AI Builder",
+                "quote": "免去数月基础设施搭建：把调度、长期记忆、执行沙箱与权限打包成托管的持久化 Agent 原语。",
+                "takeaway": "Agent 运行时从「框架代码」向「托管基础设施」演进的清晰注脚",
+                "heat": "LangSmith 发布"
+              },
+              {
+                "type": "callout",
+                "cueStart": 1,
+                "cueEnd": 1,
+                "icon": "radar",
+                "eyebrow": "KOL RADAR · 弹性出片不凑时长",
+                "quote": "持续追踪马斯克 · 纳德拉 · 段永平 · DeepSeek · Seedance · 孙宇晨等 22 位核心人物与官方源",
+                "sub": "有爆点就深聊，没爆点绝不注水"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -178,26 +178,24 @@ def concat_episode_audio(segment_files: list[tuple[Path, int, Path | None]], out
     list_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     output_mp3.parent.mkdir(parents=True, exist_ok=True)
+    # Use filter_complex concat to avoid libmp3lame AVFrame padding errors across heterogeneous MP3 frames
+    cmd: list[str] = ["ffmpeg", "-y"]
+    for p in concat_inputs:
+        cmd.extend(["-i", str(p.resolve())])
+    n = len(concat_inputs)
+    filter_expr = "".join(f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo[a{i}];" for i in range(n))
+    filter_expr += "".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1[outa]"
+    cmd.extend([
+        "-filter_complex", filter_expr,
+        "-map", "[outa]",
+        "-codec:a", "libmp3lame",
+        "-b:a", "128k",
+        "-ar", "44100",
+        "-ac", "2",
+        str(output_mp3),
+    ])
     subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            str(list_file),
-            "-codec:a",
-            "libmp3lame",
-            "-b:a",
-            "128k",
-            "-ar",
-            "44100",
-            "-ac",
-            "2",
-            str(output_mp3),
-        ],
+        cmd,
         check=True,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

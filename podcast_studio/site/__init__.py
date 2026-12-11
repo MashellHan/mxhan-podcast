@@ -1,12 +1,11 @@
-"""Clean, cinema-grade multi-scene podcast player & RSS generator for mxhan.com/podcast/.
+"""Clean, cinema-grade 80vh multi-show daily bundle podcast player & RSS generator.
 
-Design principles:
-- Minimal, uncluttered studio layout: stage -> large synced single-phrase live subtitle -> minimal controls
-- Multi-scene dynamic animations (`hero`, `topics`, `flow`, `compare`, `metrics`, `matrix`, `checklist`, `media`, `callout`)
-  switching smoothly as the host speaks, rather than holding one static diagram
-- Supports real source images/charts (`media` scene) alongside Archify-style vector animations
-- Clean playback bar: Play/Pause, Previous Chapter, Next Chapter, Speed, Timeline (no internal jargon)
-- Optional notes & full transcript tucked neatly below the subtitle/controls
+Supports a daily bundle of three distinct programs on one page ("一天一组节目清单"):
+- X 日报 (`editorial-x`): warm editorial amber/terracotta visual language
+- GitHub 热门项目 (`blueprint-github`): crisp cyan/emerald Archify engineering blueprint language
+- KOL 动态 (`pulse-kol`): spotlight violet/rose social radar & quote-card language
+
+Also remains 100% backward-compatible with single-episode manifests.
 """
 
 from __future__ import annotations
@@ -20,7 +19,7 @@ from typing import Any
 
 
 PLAYER_HTML_TEMPLATE = """<!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" data-show-theme="editorial-x">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -38,17 +37,19 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
   </script>
   <style>
     :root {
-      --bg: #0b0e14;
+      --bg: #0a0d13;
       --bg-grid: rgba(148, 163, 184, 0.055);
-      --surface: #121722;
-      --surface-2: #18202e;
+      --surface: #111621;
+      --surface-2: #171f2e;
       --fg: #f3f6fb;
-      --muted: #8f9db5;
+      --muted: #8e9cb5;
       --line: rgba(148, 163, 184, 0.14);
       --line-strong: rgba(148, 163, 184, 0.28);
       --accent: #f97316;
-      --accent-glow: rgba(249, 115, 22, 0.28);
+      --accent-2: #38bdf8;
+      --accent-glow: rgba(249, 115, 22, 0.26);
       --accent-soft: rgba(249, 115, 22, 0.13);
+      --accent-soft-2: rgba(56, 189, 248, 0.12);
       --blue: #38bdf8;
       --blue-soft: rgba(56, 189, 248, 0.14);
       --green: #34d399;
@@ -57,31 +58,73 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       --amber-soft: rgba(251, 191, 36, 0.14);
       --danger: #fb7185;
       --danger-soft: rgba(251, 113, 133, 0.14);
-      --shadow: 0 22px 54px rgba(0, 0, 0, 0.44);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
       --radius: 20px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --grid-size: 30px;
     }
+
+    /* Program Theme 1: X 日报 — Warm Editorial Signal */
+    html[data-show-theme="editorial-x"] {
+      --accent: #f97316;
+      --accent-2: #fbbf24;
+      --accent-glow: rgba(249, 115, 22, 0.26);
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --accent-soft-2: rgba(251, 191, 36, 0.10);
+      --grid-size: 34px;
+    }
+
+    /* Program Theme 2: GitHub 热门项目 — Archify Engineering Blueprint */
+    html[data-show-theme="blueprint-github"] {
+      --accent: #22d3ee;
+      --accent-2: #34d399;
+      --accent-glow: rgba(34, 211, 238, 0.25);
+      --accent-soft: rgba(34, 211, 238, 0.13);
+      --accent-soft-2: rgba(52, 211, 153, 0.12);
+      --grid-size: 24px;
+    }
+
+    /* Program Theme 3: KOL 动态 — Spotlight Radar & Quote Pulse */
+    html[data-show-theme="pulse-kol"] {
+      --accent: #c084fc;
+      --accent-2: #fb7185;
+      --accent-glow: rgba(192, 132, 252, 0.27);
+      --accent-soft: rgba(192, 132, 252, 0.15);
+      --accent-soft-2: rgba(251, 113, 133, 0.12);
+      --grid-size: 40px;
+    }
+
     html[data-theme="light"] {
       --bg: #f6f4ef;
       --bg-grid: rgba(30, 41, 59, 0.045);
       --surface: #ffffff;
       --surface-2: #f1eee7;
       --fg: #16181d;
-      --muted: #646d7b;
+      --muted: #626b7a;
       --line: rgba(22, 24, 29, 0.10);
       --line-strong: rgba(22, 24, 29, 0.20);
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+    html[data-theme="light"][data-show-theme="editorial-x"] {
       --accent: #c84b1e;
+      --accent-2: #b45309;
       --accent-glow: rgba(200, 75, 30, 0.20);
-      --accent-soft: rgba(200, 75, 30, 0.10);
-      --blue: #0284c7;
-      --blue-soft: rgba(2, 132, 199, 0.10);
-      --green: #059669;
-      --green-soft: rgba(5, 150, 105, 0.10);
-      --amber: #b45309;
-      --amber-soft: rgba(180, 83, 9, 0.10);
-      --danger: #e11d48;
-      --danger-soft: rgba(225, 29, 72, 0.10);
-      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      --accent-soft: rgba(200, 75, 30, 0.11);
+      --accent-soft-2: rgba(180, 83, 9, 0.09);
+    }
+    html[data-theme="light"][data-show-theme="blueprint-github"] {
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --accent-glow: rgba(2, 132, 199, 0.20);
+      --accent-soft: rgba(2, 132, 199, 0.10);
+      --accent-soft-2: rgba(5, 150, 105, 0.10);
+    }
+    html[data-theme="light"][data-show-theme="pulse-kol"] {
+      --accent: #7c3aed;
+      --accent-2: #e11d48;
+      --accent-glow: rgba(124, 58, 237, 0.20);
+      --accent-soft: rgba(124, 58, 237, 0.10);
+      --accent-soft-2: rgba(225, 29, 72, 0.09);
     }
 
     * { box-sizing: border-box; }
@@ -94,36 +137,86 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Designed viewport frame — centers a tall ~80vh studio cleanly */
     .frame {
-      max-width: 1680px;
-      width: min(1680px, 96vw);
+      max-width: 1700px;
+      width: min(1700px, 95vw);
       margin: 0 auto;
-      padding: 18px clamp(14px, 2vw, 28px) 44px;
+      padding: clamp(16px, 2.4vh, 28px) clamp(12px, 1.8vw, 24px) 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    /* Compact Header */
+    /* Top Studio Bar */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      padding: 0 2px;
     }
     .brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
-    .brand-name {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -.01em;
-      color: var(--fg);
-    }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -.015em; }
     .brand-date {
       font-family: var(--mono);
       font-size: 12px;
       color: var(--accent);
       font-weight: 700;
     }
-    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Three-Show Daily Switcher */
+    .show-switcher {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .show-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all .2s ease;
+    }
+    .show-tab:hover { color: var(--fg); }
+    .show-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--fg);
+    }
+    .show-tab .tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.45;
+    }
+    .show-tab.active .tab-dot {
+      background: var(--accent);
+      opacity: 1;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+    .show-tab .tab-dur {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .pill {
       display: inline-flex;
       align-items: center;
@@ -140,15 +233,17 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     }
     .pill:hover { border-color: var(--accent); color: var(--fg); }
 
-    /* Main 2-column layout — wider visual stage */
+    /* Main 2-column Studio — intentionally proportioned to ~80vh on desktop */
     .workspace {
       display: grid;
-      grid-template-columns: minmax(0, 1.95fr) minmax(300px, 0.58fr);
-      gap: 20px;
-      align-items: start;
+      grid-template-columns: minmax(0, 2.02fr) minmax(305px, 0.56fr);
+      gap: 18px;
+      align-items: stretch;
+      height: clamp(560px, 80vh, 860px);
     }
     @media (max-width: 1080px) {
-      .workspace { grid-template-columns: 1fr; }
+      .frame { justify-content: flex-start; min-height: auto; }
+      .workspace { grid-template-columns: 1fr; height: auto; }
     }
 
     .card {
@@ -163,21 +258,47 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     .stage-card {
       display: flex;
       flex-direction: column;
+      height: 100%;
+      min-height: 0;
     }
 
     .stage-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 14px 20px 10px;
+      gap: 14px;
+      padding: 16px 22px 12px;
+      flex-shrink: 0;
+    }
+    .stage-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .show-kicker {
+      flex-shrink: 0;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(148, 163, 184, 0.16);
     }
     .chapter-title {
       margin: 0;
-      font-size: clamp(16px, 1.55vw, 20px);
+      font-size: clamp(16px, 1.45vw, 20px);
       font-weight: 700;
-      letter-spacing: -.01em;
-      line-height: 1.32;
+      letter-spacing: -.015em;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 780px) {
+      .chapter-title { white-space: normal; }
     }
     .source-link {
       flex-shrink: 0;
@@ -189,46 +310,68 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       border-radius: 999px;
       border: 1px solid var(--line);
     }
-    .source-link:hover { color: var(--blue); border-color: var(--blue); }
+    .source-link:hover { color: var(--accent); border-color: var(--accent); }
 
-    /* Visual Animation Canvas */
+    /* Visual Stage Canvas — flexes smoothly inside 80vh */
     .visual-stage {
       position: relative;
-      margin: 0 18px;
-      border-radius: 16px;
+      flex: 1 1 0;
+      min-height: 290px;
+      margin: 0 20px;
+      border-radius: 18px;
       border: 1px solid var(--line);
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 16% 18%, var(--accent-soft), transparent 44%),
-        radial-gradient(circle at 86% 84%, var(--blue-soft), transparent 46%),
+        radial-gradient(circle at 14% 16%, var(--accent-soft), transparent 46%),
+        radial-gradient(circle at 86% 84%, var(--accent-soft-2), transparent 48%),
         linear-gradient(var(--bg-grid) 1px, transparent 1px),
         linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
-      min-height: 430px;
+      background-size: 100% 100%, 100% 100%, var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size);
       display: flex;
       flex-direction: column;
       justify-content: center;
       overflow: hidden;
-      padding: 24px 28px;
+      padding: clamp(20px, 2.6vh, 38px) clamp(24px, 2.8vw, 44px);
+      transition: border-color .35s ease;
+    }
+    /* Subtle differentiated canvas signatures per program */
+    html[data-show-theme="blueprint-github"] .visual-stage {
+      background-image:
+        radial-gradient(circle at 85% 18%, var(--accent-soft), transparent 42%),
+        radial-gradient(circle at 14% 88%, var(--accent-soft-2), transparent 44%),
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    }
+    html[data-show-theme="pulse-kol"] .visual-stage {
+      background-image:
+        radial-gradient(circle at 50% 12%, var(--accent-soft), transparent 56%),
+        radial-gradient(circle at 82% 86%, var(--accent-soft-2), transparent 48%),
+        radial-gradient(var(--bg-grid) 1.4px, transparent 1.4px);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+    }
+
+    #sceneMount {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
     }
 
     .scene-enter {
-      animation: sceneIn 0.42s cubic-bezier(.22, 1, .36, 1) both;
+      animation: sceneIn 0.4s cubic-bezier(.22, 1, .36, 1) both;
     }
     @keyframes sceneIn {
-      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      from { opacity: 0; transform: translateY(10px) scale(0.988); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .scene-heading {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--muted);
       margin: 0 0 14px;
-      letter-spacing: .01em;
+      letter-spacing: .015em;
     }
 
-    /* Scene Progress Dots (subtle) */
     .scene-dots {
       position: absolute;
       top: 12px;
@@ -247,46 +390,45 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       cursor: pointer;
       transition: width .25s ease, background .25s ease;
     }
-    .s-dot.active {
-      width: 22px;
-      background: var(--accent);
-    }
+    .s-dot.active { width: 22px; background: var(--accent); }
 
-    /* Live Big Subtitle Band — directly attached below the animation */
+    /* Live Subtitle Band — 30% smaller, holds 1-2 comfortable lines */
     .subtitle-band {
-      margin: 12px 18px 0;
-      padding: 18px 26px;
+      flex-shrink: 0;
+      margin: 12px 20px 0;
+      padding: 13px 22px;
       border-radius: 14px;
       background: var(--surface-2);
       border: 1px solid var(--line);
-      min-height: 78px;
+      min-height: 62px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
     }
     .subtitle-text {
-      font-size: clamp(22px, 2.2vw, 28px);
-      font-weight: 700;
-      line-height: 1.42;
-      letter-spacing: -.01em;
+      font-size: clamp(15px, 1.38vw, 18.5px);
+      font-weight: 600;
+      line-height: 1.52;
+      letter-spacing: -.005em;
       color: var(--fg);
-      max-width: 44ch;
+      max-width: 70ch;
       word-break: keep-all;
       overflow-wrap: break-word;
-      animation: subFade .22s ease both;
+      animation: subFade .2s ease both;
     }
     @keyframes subFade {
-      from { opacity: 0.35; transform: translateY(3px); }
+      from { opacity: 0.4; transform: translateY(2px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     /* Minimal Playback Controls */
     .player-bar {
-      padding: 14px 18px 18px;
+      flex-shrink: 0;
+      padding: 12px 20px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
     .controls-row {
       display: flex;
@@ -300,9 +442,9 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       background: var(--surface-2);
       color: var(--fg);
       border-radius: 10px;
-      height: 38px;
-      padding: 0 14px;
-      font-size: 13.5px;
+      height: 36px;
+      padding: 0 13px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -314,20 +456,23 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      padding: 0 20px;
+      padding: 0 18px;
     }
-    button.btn.primary:hover { filter: brightness(1.07); color: #fff; }
+    html[data-theme="dark"][data-show-theme="blueprint-github"] button.btn.primary {
+      color: #06141a;
+    }
+    button.btn.primary:hover { filter: brightness(1.07); }
     .time-readout {
       margin-left: auto;
       font-family: var(--mono);
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
       font-weight: 600;
     }
     .timeline-bar {
       display: flex;
       gap: 3px;
-      height: 9px;
+      height: 8px;
       border-radius: 999px;
       overflow: hidden;
       cursor: pointer;
@@ -347,13 +492,15 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     }
     .timeline-seg.done .fill { width: 100%; }
 
-    /* Optional collapsible notes & full transcript below controls */
-    .extras {
-      border-top: 1px solid var(--line);
-      padding: 0 18px;
+    /* Optional collapsible notes & full transcript below the 80vh studio */
+    .extras-wrap {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 0 20px;
     }
-    .extras details { padding: 11px 0; }
-    .extras summary {
+    .extras-wrap details { padding: 11px 0; }
+    .extras-wrap summary {
       cursor: pointer;
       font-size: 12.5px;
       font-weight: 600;
@@ -363,11 +510,13 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       align-items: center;
       justify-content: space-between;
     }
-    .extras summary:hover { color: var(--fg); }
+    .extras-wrap summary .toggle-hint::after { content: "展开 ▾"; }
+    .extras-wrap details[open] summary .toggle-hint::after { content: "收起 ▴"; }
+    .extras-wrap summary:hover { color: var(--fg); }
     .extras-body { padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
     .notes-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
     }
     .note-box {
@@ -376,43 +525,28 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       border-radius: 12px;
       padding: 10px 12px;
     }
-    .note-box .k {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
+    .note-box .k { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
     .note-box .v { font-size: 13px; color: var(--fg); margin: 0; }
-    .transcript-body {
-      font-size: 14px;
-      line-height: 1.85;
-      color: var(--muted);
-    }
-    .cue {
-      border-radius: 4px;
-      padding: 1px 3px;
-      cursor: pointer;
-    }
+    .transcript-body { font-size: 14px; line-height: 1.85; color: var(--muted); }
+    .cue { border-radius: 4px; padding: 1px 3px; cursor: pointer; }
     .cue:hover { color: var(--fg); background: var(--surface-2); }
     .cue.active { background: var(--accent-soft); color: var(--fg); font-weight: 600; }
 
     /* ===== Scene Type Styles ===== */
-
-    /* 1. Hero Scene */
     .sc-hero {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: 14px;
-      padding: 12px 8px;
+      padding: 8px 6px;
     }
     .hero-top { display: flex; align-items: center; gap: 14px; }
     .hero-icon {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       border-radius: 14px;
       background: var(--accent-soft);
-      border: 1px solid rgba(249, 115, 22, 0.35);
+      border: 1px solid var(--accent);
       color: var(--accent);
       display: grid;
       place-items: center;
@@ -427,17 +561,12 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     }
     .sc-hero h3 {
       margin: 0;
-      font-size: clamp(26px, 3vw, 38px);
+      font-size: clamp(26px, 2.8vw, 38px);
       line-height: 1.18;
       letter-spacing: -.025em;
     }
-    .sc-hero p {
-      margin: 0;
-      font-size: 16px;
-      color: var(--muted);
-      max-width: 58ch;
-    }
-    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .sc-hero p { margin: 0; font-size: 16px; color: var(--muted); max-width: 58ch; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
     .chip {
       padding: 5px 12px;
       border-radius: 999px;
@@ -448,21 +577,20 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       color: var(--fg);
     }
 
-    /* 2. Topics Grid Scene (Intro preview) */
     .topics-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
     }
     .topic-tile {
       display: flex;
       align-items: center;
       gap: 11px;
-      padding: 11px 13px;
+      padding: 12px 14px;
       border-radius: 12px;
       background: var(--surface);
       border: 1px solid var(--line-strong);
-      animation: popUp .36s cubic-bezier(.22, 1, .36, 1) both;
+      animation: popUp .34s cubic-bezier(.22, 1, .36, 1) both;
     }
     @keyframes popUp {
       from { opacity: 0; transform: translateY(10px); }
@@ -484,24 +612,19 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     .t-title { font-size: 13.5px; font-weight: 700; line-height: 1.25; }
     .t-tag { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    /* 3. Archify Flow Scene */
-    .arch-svg { width: 100%; height: auto; max-height: 330px; display: block; }
+    /* Archify Flow Scene */
+    .arch-svg { width: 100%; height: auto; max-height: 360px; display: block; }
     .arch-edge {
       fill: none;
       stroke: var(--accent);
-      stroke-width: 2.8;
+      stroke-width: 2.6;
       stroke-dasharray: 8 6;
       animation: flowDash 1.05s linear infinite;
     }
     @keyframes flowDash { to { stroke-dashoffset: -28; } }
     .arch-edge-pill { fill: var(--bg); stroke: var(--accent); stroke-width: 1; }
     .arch-edge-label { font-size: 11px; font-weight: 700; fill: var(--accent); }
-    .arch-node rect.box {
-      fill: var(--surface);
-      stroke: var(--line-strong);
-      stroke-width: 1.8;
-      rx: 14;
-    }
+    .arch-node rect.box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.8; rx: 14; }
     .arch-node.active rect.box {
       stroke: var(--accent);
       stroke-width: 2.2;
@@ -515,17 +638,12 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     .arch-node text.n-title { font-size: 14px; font-weight: 700; fill: var(--fg); }
     .arch-node text.n-sub { font-size: 11.5px; fill: var(--muted); }
 
-    /* 4. Source Media / Chart Scene */
-    .sc-media {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
+    /* Source Media / Chart Scene */
+    .sc-media { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .media-frame {
       width: 100%;
-      max-height: 350px;
-      border-radius: 12px;
+      max-height: clamp(260px, 42vh, 450px);
+      border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--line-strong);
       background: #070a0f;
@@ -535,22 +653,15 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     }
     .media-frame img {
       width: 100%;
-      max-height: 350px;
+      max-height: clamp(260px, 42vh, 450px);
       object-fit: contain;
       display: block;
       animation: kenBurns 12s ease-out both;
     }
-    @keyframes kenBurns {
-      from { transform: scale(1.0); }
-      to { transform: scale(1.035); }
-    }
-    .media-cap {
-      font-size: 12.5px;
-      color: var(--muted);
-      text-align: center;
-    }
+    @keyframes kenBurns { from { transform: scale(1.0); } to { transform: scale(1.03); } }
+    .media-cap { font-size: 12.5px; color: var(--muted); text-align: center; }
 
-    /* 5. Metrics Scene */
+    /* Metrics Scene */
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
@@ -561,11 +672,11 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       border: 1px solid var(--line-strong);
       border-radius: 14px;
       padding: 18px 16px;
-      animation: popUp .38s cubic-bezier(.22, 1, .36, 1) both;
+      animation: popUp .36s cubic-bezier(.22, 1, .36, 1) both;
     }
     .metric-card .mv {
       font-family: var(--mono);
-      font-size: clamp(24px, 2.5vw, 32px);
+      font-size: clamp(24px, 2.4vw, 32px);
       font-weight: 800;
       line-height: 1.15;
     }
@@ -576,12 +687,8 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     .metric-card.tone-amber .mv { color: var(--amber); }
     .metric-card.tone-danger .mv { color: var(--danger); }
 
-    /* 6. Compare / Collapse Scene */
-    .compare-cols {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
+    /* Compare Scene */
+    .compare-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 700px) { .compare-cols { grid-template-columns: 1fr; } }
     .compare-col {
       background: var(--surface);
@@ -594,11 +701,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       border-color: var(--accent);
       box-shadow: 0 0 0 1px var(--accent), 0 12px 26px var(--accent-glow);
     }
-    .compare-col.collapsed {
-      opacity: 0.42;
-      transform: scale(0.96);
-      filter: grayscale(0.45);
-    }
+    .compare-col.collapsed { opacity: 0.42; transform: scale(0.96); filter: grayscale(0.45); }
     .compare-col.collapsed .c-item { text-decoration: line-through; }
     .compare-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .compare-head h4 { margin: 0; font-size: 14.5px; }
@@ -613,21 +716,12 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     .compare-col.before .mini-badge { background: var(--danger-soft); color: var(--danger); }
     .compare-col.after .mini-badge { background: var(--green-soft); color: var(--green); }
     .c-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .c-item {
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-    }
+    .c-item { padding: 9px 11px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
     .c-item strong { display: block; font-size: 13.5px; }
     .c-item span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* 7. Matrix Scene */
-    .matrix-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
+    /* Matrix Scene */
+    .matrix-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .m-card {
       background: var(--surface);
       border: 1px solid var(--line-strong);
@@ -635,7 +729,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       padding: 15px 16px;
       position: relative;
       overflow: hidden;
-      animation: popUp .38s cubic-bezier(.22, 1, .36, 1) both;
+      animation: popUp .36s cubic-bezier(.22, 1, .36, 1) both;
     }
     .m-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--accent); }
     .m-card.tone-blue::before { background: var(--blue); }
@@ -648,7 +742,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     .m-points { margin: 0; padding-left: 16px; font-size: 13px; color: var(--muted); }
     .m-points li { margin: 5px 0; }
 
-    /* 8. Checklist Scene */
+    /* Checklist Scene */
     .check-stack { display: flex; flex-direction: column; gap: 10px; }
     .check-row {
       display: grid;
@@ -673,18 +767,94 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       display: grid;
       place-items: center;
     }
+    html[data-theme="dark"][data-show-theme="blueprint-github"] .check-num { color: #06141a; }
     .check-row h4 { margin: 0 0 2px; font-size: 14.5px; }
     .check-row p { margin: 0; font-size: 12.8px; color: var(--muted); }
     .check-row .mini-badge { background: var(--surface-2); color: var(--muted); }
 
-    /* 9. Callout Scene */
+    /* KOL Quote Spotlight Scene (distinct for KOL 动态) */
+    .sc-kol {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 26px 28px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+    .sc-kol::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+    .kol-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kol-person { display: flex; align-items: center; gap: 12px; }
+    .kol-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .kol-name { font-size: 16px; font-weight: 800; }
+    .kol-handle { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .kol-group {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .kol-quote {
+      margin: 0 0 16px;
+      font-size: clamp(19px, 2vw, 25px);
+      font-weight: 700;
+      line-height: 1.44;
+      letter-spacing: -.01em;
+    }
+    .kol-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .kol-stat {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Callout Scene */
     .sc-callout {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 14px;
-      padding: 20px 18px;
+      padding: 16px 18px;
     }
     .callout-eyebrow {
       font-family: var(--mono);
@@ -695,18 +865,18 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     }
     .sc-callout blockquote {
       margin: 0;
-      font-size: clamp(21px, 2.3vw, 29px);
+      font-size: clamp(20px, 2.2vw, 28px);
       font-weight: 800;
       line-height: 1.38;
-      max-width: 30ch;
+      max-width: 32ch;
       letter-spacing: -.015em;
     }
-    .sc-callout p { margin: 0; font-size: 14.5px; color: var(--muted); max-width: 50ch; }
+    .sc-callout p { margin: 0; font-size: 14.5px; color: var(--muted); max-width: 52ch; }
 
     /* Video Stage (Phase 2 ready) */
     .video-stage {
       display: none;
-      margin: 0 18px;
+      margin: 0 20px;
       border-radius: 16px;
       overflow: hidden;
       background: #06080c;
@@ -716,33 +886,61 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     .video-stage.active { display: block; }
     .video-stage video { width: 100%; height: 100%; display: block; object-fit: contain; }
 
-    /* Right Rail Rundown */
+    /* Right Rail Daily Bundle Playlist ("一天一组节目清单") */
+    .rundown-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
     .rundown-head {
-      padding: 14px 16px 12px;
+      padding: 16px 18px 13px;
       border-bottom: 1px solid var(--line);
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 10px;
+      flex-shrink: 0;
     }
     .rundown-head h2 { margin: 0; font-size: 15px; }
     .rundown-head span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-    .rundown-list { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .rundown-scroll {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .program-group { display: flex; flex-direction: column; gap: 4px; }
+    .program-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 3px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: .04em;
+    }
+    .program-group-head.active { color: var(--accent); }
+    .rundown-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
     .rundown-item {
       display: grid;
-      grid-template-columns: 28px minmax(0, 1fr) auto;
-      gap: 9px;
+      grid-template-columns: 26px minmax(0, 1fr) auto;
+      gap: 8px;
       align-items: start;
-      padding: 9px 10px;
-      border-radius: 11px;
+      padding: 8px 9px;
+      border-radius: 10px;
       cursor: pointer;
       border: 1px solid transparent;
     }
     .rundown-item:hover { background: var(--surface-2); }
-    .rundown-item.active { background: var(--accent-soft); border-color: rgba(249, 115, 22, 0.36); }
+    .rundown-item.active { background: var(--accent-soft); border-color: var(--accent); }
     .idx-pill {
-      width: 24px;
-      height: 24px;
+      width: 23px;
+      height: 23px;
       border-radius: 7px;
       display: grid;
       place-items: center;
@@ -753,7 +951,8 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       color: var(--muted);
     }
     .rundown-item.active .idx-pill { background: var(--accent); color: #fff; }
-    .item-title { font-size: 13px; font-weight: 600; line-height: 1.35; }
+    html[data-theme="dark"][data-show-theme="blueprint-github"] .rundown-item.active .idx-pill { color: #06141a; }
+    .item-title { font-size: 12.8px; font-weight: 600; line-height: 1.34; }
     .item-dur { font-family: var(--mono); font-size: 11px; color: var(--muted); padding-top: 2px; }
   </style>
 </head>
@@ -761,12 +960,13 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
   <div class="frame">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-name" id="showTitle"></span>
+        <span class="brand-name" id="bundleTitle"></span>
         <span class="brand-date" id="episodeDate"></span>
       </div>
+      <div class="show-switcher" id="showSwitcher" role="tablist" aria-label="今日节目频道"></div>
       <nav class="nav-actions">
         <button class="pill" id="themeBtn" type="button">☀ 浅色</button>
-        <a class="pill" id="fullDownloadLink" download>下载 MP3</a>
+        <a class="pill" id="fullDownloadLink" download>下载本档 MP3</a>
         <a class="pill" href="../feed.xml">RSS</a>
       </nav>
     </header>
@@ -774,7 +974,10 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     <main class="workspace">
       <section class="card stage-card">
         <div class="stage-top">
-          <h1 class="chapter-title" id="segTitle"></h1>
+          <div class="stage-title-group">
+            <span class="show-kicker" id="showKicker"></span>
+            <h1 class="chapter-title" id="segTitle"></h1>
+          </div>
           <a class="source-link" id="sourceLink" target="_blank" rel="noopener noreferrer" style="display:none">一手来源 ↗</a>
         </div>
 
@@ -799,39 +1002,56 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
             <button class="btn" id="speedBtn" type="button">1.0x</button>
             <span class="time-readout" id="timeReadout">00:00 / 00:00</span>
           </div>
-          <div class="timeline-bar" id="timelineBar" role="slider" aria-label="播客进度条"></div>
+          <div class="timeline-bar" id="timelineBar" role="slider" aria-label="当前节目进度条"></div>
           <audio id="audioPlayer" preload="auto"></audio>
-        </div>
-
-        <div class="extras">
-          <details>
-            <summary>
-              <span>本节笔记与完整文稿</span>
-              <span>展开 ▾</span>
-            </summary>
-            <div class="extras-body">
-              <div class="notes-grid" id="notesGrid"></div>
-              <div class="transcript-body" id="transcriptBody"></div>
-            </div>
-          </details>
         </div>
       </section>
 
-      <aside class="card">
+      <aside class="card rundown-card">
         <div class="rundown-head">
-          <h2>本期节目单</h2>
+          <h2>今日节目清单</h2>
           <span id="rundownSummary"></span>
         </div>
-        <ol class="rundown-list" id="rundownList"></ol>
+        <div class="rundown-scroll" id="rundownScroll"></div>
       </aside>
     </main>
+
+    <section class="extras-wrap">
+      <details open>
+        <summary>
+          <span>本节笔记与完整文稿</span>
+          <span class="toggle-hint"></span>
+        </summary>
+        <div class="extras-body">
+          <div class="notes-grid" id="notesGrid"></div>
+          <div class="transcript-body" id="transcriptBody"></div>
+        </div>
+      </details>
+    </section>
   </div>
 
   <script id="episode-data" type="application/json">__EPISODE_JSON__</script>
   <script>
     (() => {
-      const ep = JSON.parse(document.getElementById('episode-data').textContent);
-      const segs = ep.segments || [];
+      const raw = JSON.parse(document.getElementById('episode-data').textContent);
+
+      // Normalize both 3-program daily bundle and legacy single-episode manifest
+      const bundle = Array.isArray(raw.programs) && raw.programs.length
+        ? raw
+        : {
+            date: raw.date,
+            title: raw.show?.title || 'MXHan 播客',
+            programs: [{
+              id: raw.profileId || 'daily',
+              title: raw.show?.title || '今日节目',
+              tagline: raw.show?.subtitle || '',
+              theme: raw.show?.theme || 'editorial-x',
+              fullAudio: raw.fullAudio,
+              segments: raw.segments || [],
+            }],
+          };
+
+      const programs = bundle.programs;
 
       const audioEl = document.getElementById('audioPlayer');
       const videoEl = document.getElementById('videoPlayer');
@@ -840,6 +1060,8 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       const sceneMount = document.getElementById('sceneMount');
       const sceneDots = document.getElementById('sceneDots');
       const liveSubtitle = document.getElementById('liveSubtitle');
+      const showSwitcher = document.getElementById('showSwitcher');
+      const rundownScroll = document.getElementById('rundownScroll');
 
       const playBtn = document.getElementById('playBtn');
       const prevBtn = document.getElementById('prevBtn');
@@ -848,11 +1070,11 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       const themeBtn = document.getElementById('themeBtn');
       const timeReadout = document.getElementById('timeReadout');
       const timelineBar = document.getElementById('timelineBar');
-      const rundownList = document.getElementById('rundownList');
 
       const speeds = [1.0, 1.25, 1.5, 1.75];
       let speedIdx = 0;
-      let currentIdx = 0;
+      let currentProgIdx = 0;
+      let currentSegIdx = 0;
       let currentSceneIdx = -1;
       let pendingSeekSec = null;
       let lastSubText = '';
@@ -869,6 +1091,8 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         alert: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
         check: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
         spark: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6z"/></svg>',
+        radar: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 12l6.4-6.4"/></svg>',
+        code: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
       };
 
       const fmt = (sec) => {
@@ -884,28 +1108,31 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         }[c]));
       }
 
-      // Split each long sentence cue into crisp, short subtitle chunks (16-24 chars)
-      // proportionally timed across the cue window so subtitles feel like broadcast captions.
+      function cleanDisplayText(str) {
+        return String(str || '')
+          .replace(/\\bK O L\\b/g, 'KOL')
+          .replace(/\\bC A D\\b/g, 'CAD')
+          .replace(/\\bC L I\\b/g, 'CLI')
+          .replace(/\\bM C P\\b/g, 'MCP')
+          .replace(/\\bC I\\b/g, 'CI')
+          .replace(/\\bP R\\b/g, 'PR')
+          .replace(/Open Spec/g, 'OpenSpec');
+      }
+
       function buildSubChunks(seg) {
         const chunks = [];
         const cues = seg.cues || [];
         for (const c of cues) {
-          const text = String(c.text || '').trim();
+          const text = cleanDisplayText(c.text || '').trim();
           const st = Number(c.startSec || 0);
           const ed = Math.max(st + 0.2, Number(c.endSec || st + 1));
-          const rawParts = text
-            .split(/(?<=[，。；：！？、])/)
-            .map((p) => p.trim())
-            .filter(Boolean);
-
+          const rawParts = text.split(/(?<=[，。；：！？、])/).map((p) => p.trim()).filter(Boolean);
           const merged = [];
           for (const part of rawParts) {
-            if (merged.length && (merged[merged.length - 1].length + part.length <= 24)) {
+            if (merged.length && (merged[merged.length - 1].length + part.length <= 46)) {
               merged[merged.length - 1] += part;
-            } else if (part.length > 28) {
-              for (let i = 0; i < part.length; i += 22) {
-                merged.push(part.slice(i, i + 22));
-              }
+            } else if (part.length > 52) {
+              for (let i = 0; i < part.length; i += 42) merged.push(part.slice(i, i + 42));
             } else {
               merged.push(part);
             }
@@ -922,20 +1149,25 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         return chunks;
       }
 
-      const subChunksBySeg = segs.map(buildSubChunks);
+      const progMeta = programs.map((p) => {
+        const segs = p.segments || [];
+        const offsets = [];
+        let acc = 0;
+        for (const s of segs) {
+          offsets.push(acc);
+          acc += s.durationSec || 0;
+        }
+        return {
+          totalSec: acc,
+          offsets,
+          subChunks: segs.map(buildSubChunks),
+        };
+      });
 
-      const totalSec = segs.reduce((acc, s) => acc + (s.durationSec || 0), 0);
-      const segOffsets = [];
-      let cursor = 0;
-      for (const s of segs) {
-        segOffsets.push(cursor);
-        cursor += s.durationSec || 0;
-      }
-
-      document.getElementById('showTitle').textContent = ep.show.title;
-      document.getElementById('episodeDate').textContent = ep.date;
-      document.getElementById('fullDownloadLink').href = ep.fullAudio.src;
-      document.getElementById('rundownSummary').textContent = `${segs.length} 章 · ${fmt(totalSec)}`;
+      const dayTotalSec = progMeta.reduce((acc, m) => acc + m.totalSec, 0);
+      document.getElementById('bundleTitle').textContent = bundle.title || 'MXHan 日播';
+      document.getElementById('episodeDate').textContent = bundle.date || '';
+      document.getElementById('rundownSummary').textContent = `${programs.length} 档 · ${fmt(dayTotalSec)}`;
 
       function updateThemeBtn() {
         const cur = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -950,36 +1182,79 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         updateThemeBtn();
       });
 
-      const segFillEls = [];
-      segs.forEach((seg, idx) => {
-        const barSeg = document.createElement('div');
-        barSeg.className = 'timeline-seg';
-        barSeg.style.flex = String(Math.max(seg.durationSec || 1, 1));
-        barSeg.title = `${seg.title} (${fmt(seg.durationSec)})`;
-        const fill = document.createElement('div');
-        fill.className = 'fill';
-        barSeg.appendChild(fill);
-        barSeg.addEventListener('click', (e) => {
-          const rect = barSeg.getBoundingClientRect();
-          const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-          loadSegment(idx, true, ratio * (seg.durationSec || 0));
-        });
-        timelineBar.appendChild(barSeg);
-        segFillEls.push({ barSeg, fill });
+      // Build top 3-show switcher + right-rail grouped daily bundle playlist
+      const tabEls = [];
+      const groupHeadEls = [];
+      const rundownItemEls = [];
 
-        const li = document.createElement('li');
-        li.className = 'rundown-item';
-        li.innerHTML = `
-          <span class="idx-pill">${String(idx + 1).padStart(2, '0')}</span>
-          <div class="item-title">${escapeHtml(seg.title)}</div>
-          <span class="item-dur">${fmt(seg.durationSec)}</span>
-        `;
-        li.addEventListener('click', () => loadSegment(idx, true, 0));
-        rundownList.appendChild(li);
+      programs.forEach((p, pIdx) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'show-tab';
+        tab.setAttribute('role', 'tab');
+        tab.innerHTML = `<span class="tab-dot"></span><span>${escapeHtml(p.title)}</span><span class="tab-dur">${fmt(progMeta[pIdx].totalSec)}</span>`;
+        tab.addEventListener('click', () => loadProgramSegment(pIdx, 0, isPlaying, 0));
+        showSwitcher.appendChild(tab);
+        tabEls.push(tab);
+
+        const grp = document.createElement('div');
+        grp.className = 'program-group';
+        const gHead = document.createElement('div');
+        gHead.className = 'program-group-head';
+        gHead.innerHTML = `<span>${escapeHtml(p.title)}</span><span>${fmt(progMeta[pIdx].totalSec)}</span>`;
+        grp.appendChild(gHead);
+        groupHeadEls.push(gHead);
+
+        const ol = document.createElement('ol');
+        ol.className = 'rundown-list';
+        const itemList = [];
+        (p.segments || []).forEach((seg, sIdx) => {
+          const li = document.createElement('li');
+          li.className = 'rundown-item';
+          li.innerHTML = `
+            <span class="idx-pill">${String(sIdx + 1).padStart(2, '0')}</span>
+            <div class="item-title">${escapeHtml(seg.title)}</div>
+            <span class="item-dur">${fmt(seg.durationSec)}</span>
+          `;
+          li.addEventListener('click', () => loadProgramSegment(pIdx, sIdx, true, 0));
+          ol.appendChild(li);
+          itemList.push(li);
+        });
+        grp.appendChild(ol);
+        rundownScroll.appendChild(grp);
+        rundownItemEls.push(itemList);
       });
 
+      if (programs.length <= 1) showSwitcher.style.display = 'none';
+
+      let segFillEls = [];
+      function rebuildTimeline(pIdx) {
+        timelineBar.innerHTML = '';
+        segFillEls = [];
+        const segs = programs[pIdx].segments || [];
+        segs.forEach((seg, sIdx) => {
+          const barSeg = document.createElement('div');
+          barSeg.className = 'timeline-seg';
+          barSeg.style.flex = String(Math.max(seg.durationSec || 1, 1));
+          barSeg.title = `${seg.title} (${fmt(seg.durationSec)})`;
+          const fill = document.createElement('div');
+          fill.className = 'fill';
+          barSeg.appendChild(fill);
+          barSeg.addEventListener('click', (e) => {
+            const rect = barSeg.getBoundingClientRect();
+            const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+            loadProgramSegment(pIdx, sIdx, true, ratio * (seg.durationSec || 0));
+          });
+          timelineBar.appendChild(barSeg);
+          segFillEls.push({ barSeg, fill });
+        });
+      }
+
+      function currentSeg() {
+        return (programs[currentProgIdx]?.segments || [])[currentSegIdx];
+      }
       function activeMedia() {
-        return segs[currentIdx]?.type === 'video' ? videoEl : audioEl;
+        return currentSeg()?.type === 'video' ? videoEl : audioEl;
       }
 
       function renderSceneHtml(sc) {
@@ -1016,6 +1291,28 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
             </div>
           `;
         }
+        if (sc.type === 'kol_quote') {
+          const initial = String(sc.author || 'K').trim().charAt(0).toUpperCase();
+          return `
+            <div class="sc-kol scene-enter">
+              <div class="kol-head">
+                <div class="kol-person">
+                  <div class="kol-avatar">${escapeHtml(initial)}</div>
+                  <div>
+                    <div class="kol-name">${escapeHtml(sc.author || '')}</div>
+                    <div class="kol-handle">${escapeHtml(sc.handle || '')}</div>
+                  </div>
+                </div>
+                ${sc.group ? `<span class="kol-group">${escapeHtml(sc.group)}</span>` : ''}
+              </div>
+              <blockquote class="kol-quote">“${escapeHtml(sc.quote || '')}”</blockquote>
+              <div class="kol-foot">
+                <span>${escapeHtml(sc.takeaway || '')}</span>
+                ${sc.heat ? `<span class="kol-stat">${escapeHtml(sc.heat)}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }
         if (sc.type === 'media') {
           return `
             <div class="sc-media scene-enter">
@@ -1033,7 +1330,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
               ${sc.title ? `<div class="scene-heading">${escapeHtml(sc.title)}</div>` : ''}
               <div class="metrics-grid">
                 ${(sc.metrics || []).map((m, i) => `
-                  <div class="metric-card tone-${escapeHtml(m.tone || 'accent')}" style="animation-delay:${i * 60}ms">
+                  <div class="metric-card tone-${escapeHtml(m.tone || 'accent')}" style="animation-delay:${i * 55}ms">
                     <div class="mv">${escapeHtml(m.value)}</div>
                     <div class="ml">${escapeHtml(m.label)}</div>
                   </div>
@@ -1147,7 +1444,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
               ${sc.title ? `<div class="scene-heading">${escapeHtml(sc.title)}</div>` : ''}
               <div class="check-stack">
                 ${(sc.items || []).map((it, i) => `
-                  <div class="check-row" style="animation-delay:${i * 60}ms">
+                  <div class="check-row" style="animation-delay:${i * 55}ms">
                     <div class="check-num">${escapeHtml(it.step || String(i + 1).padStart(2, '0'))}</div>
                     <div>
                       <h4>${escapeHtml(it.title)}</h4>
@@ -1198,7 +1495,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
           applyScene(seg, found);
         }
 
-        const chunks = subChunksBySeg[currentIdx] || [];
+        const chunks = progMeta[currentProgIdx]?.subChunks[currentSegIdx] || [];
         let activeSub = chunks[0]?.text || seg.title;
         for (const ch of chunks) {
           if (curSec >= ch.startSec - 0.05) activeSub = ch.text;
@@ -1210,18 +1507,19 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       }
 
       function syncUI() {
-        const seg = segs[currentIdx];
+        const seg = currentSeg();
         if (!seg) return;
+        const meta = progMeta[currentProgIdx];
         const media = activeMedia();
         const cur = media.currentTime || 0;
-        const globalPos = (segOffsets[currentIdx] || 0) + cur;
-        timeReadout.textContent = `${fmt(globalPos)} / ${fmt(totalSec)}`;
+        const pos = (meta.offsets[currentSegIdx] || 0) + cur;
+        timeReadout.textContent = `${fmt(pos)} / ${fmt(meta.totalSec)}`;
         playBtn.textContent = media.paused ? '▶ 播放' : '⏸ 暂停';
 
         segFillEls.forEach(({ barSeg, fill }, i) => {
-          barSeg.classList.toggle('done', i < currentIdx);
-          if (i < currentIdx) fill.style.width = '100%';
-          else if (i > currentIdx) fill.style.width = '0%';
+          barSeg.classList.toggle('done', i < currentSegIdx);
+          if (i < currentSegIdx) fill.style.width = '100%';
+          else if (i > currentSegIdx) fill.style.width = '0%';
           else {
             const pct = seg.durationSec ? Math.min(100, (cur / seg.durationSec) * 100) : 0;
             fill.style.width = `${pct.toFixed(2)}%`;
@@ -1237,10 +1535,23 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         });
       }
 
-      function renderStage(seg, idx) {
+      function renderStage(pIdx, sIdx) {
+        const prog = programs[pIdx];
+        const seg = (prog.segments || [])[sIdx];
         currentSceneIdx = -1;
         lastSubText = '';
+
+        document.documentElement.setAttribute('data-show-theme', prog.theme || 'editorial-x');
+        document.getElementById('showKicker').textContent = prog.title;
         document.getElementById('segTitle').textContent = seg.title;
+
+        const dl = document.getElementById('fullDownloadLink');
+        if (prog.fullAudio?.src) {
+          dl.href = prog.fullAudio.src;
+          dl.style.display = 'inline-flex';
+        } else {
+          dl.style.display = 'none';
+        }
 
         const srcLink = document.getElementById('sourceLink');
         if (seg.sourceUrl) {
@@ -1274,7 +1585,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         });
         applyScene(seg, 0);
 
-        const chunks = subChunksBySeg[idx] || [];
+        const chunks = progMeta[pIdx]?.subChunks[sIdx] || [];
         liveSubtitle.textContent = chunks[0]?.text || seg.title;
 
         const notes = [];
@@ -1288,7 +1599,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         const tBody = document.getElementById('transcriptBody');
         if (seg.cues && seg.cues.length) {
           tBody.innerHTML = seg.cues.map((c) =>
-            `<span class="cue" data-start="${c.startSec}" data-end="${c.endSec}">${escapeHtml(c.text)}</span>`
+            `<span class="cue" data-start="${c.startSec}" data-end="${c.endSec}">${escapeHtml(cleanDisplayText(c.text))}</span>`
           ).join(' ');
           tBody.querySelectorAll('.cue').forEach((el) => {
             el.addEventListener('click', () => {
@@ -1298,7 +1609,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
                 m.currentTime = target;
                 syncUI();
               } else {
-                loadSegment(currentIdx, true, target);
+                loadProgramSegment(currentProgIdx, currentSegIdx, true, target);
               }
             });
           });
@@ -1306,26 +1617,38 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
           tBody.textContent = seg.spokenText || '';
         }
 
-        Array.from(rundownList.children).forEach((el, i) => {
-          el.classList.toggle('active', i === idx);
+        tabEls.forEach((el, i) => {
+          el.classList.toggle('active', i === pIdx);
+          el.setAttribute('aria-selected', i === pIdx ? 'true' : 'false');
+        });
+        groupHeadEls.forEach((el, i) => el.classList.toggle('active', i === pIdx));
+        rundownItemEls.forEach((list, i) => {
+          list.forEach((el, j) => el.classList.toggle('active', i === pIdx && j === sIdx));
         });
 
         if ('mediaSession' in navigator) {
           navigator.mediaSession.metadata = new MediaMetadata({
             title: seg.title,
-            artist: ep.show.title,
-            album: `${ep.date} · ${ep.title}`,
+            artist: prog.title,
+            album: `${bundle.date} · ${bundle.title}`,
           });
         }
       }
 
-      function loadSegment(idx, autoplay = false, seekSec = 0) {
-        if (idx < 0 || idx >= segs.length) return;
+      function loadProgramSegment(pIdx, sIdx, autoplay = false, seekSec = 0) {
+        if (pIdx < 0 || pIdx >= programs.length) return;
+        const segs = programs[pIdx].segments || [];
+        if (sIdx < 0 || sIdx >= segs.length) return;
+
         audioEl.pause();
         videoEl.pause();
-        currentIdx = idx;
-        const seg = segs[idx];
-        renderStage(seg, idx);
+        const progChanged = pIdx !== currentProgIdx || !segFillEls.length;
+        currentProgIdx = pIdx;
+        currentSegIdx = sIdx;
+        if (progChanged) rebuildTimeline(pIdx);
+
+        const seg = segs[sIdx];
+        renderStage(pIdx, sIdx);
 
         const isVideo = seg.type === 'video';
         videoStage.classList.toggle('active', isVideo);
@@ -1354,13 +1677,33 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         else media.addEventListener('loadedmetadata', onReady, { once: true });
       }
 
+      function stepChapter(delta) {
+        const segs = programs[currentProgIdx].segments || [];
+        const nextS = currentSegIdx + delta;
+        if (nextS >= 0 && nextS < segs.length) {
+          loadProgramSegment(currentProgIdx, nextS, isPlaying, 0);
+        } else if (delta > 0 && currentProgIdx + 1 < programs.length) {
+          loadProgramSegment(currentProgIdx + 1, 0, isPlaying, 0);
+        } else if (delta < 0 && currentProgIdx - 1 >= 0) {
+          const prevSegs = programs[currentProgIdx - 1].segments || [];
+          loadProgramSegment(currentProgIdx - 1, Math.max(0, prevSegs.length - 1), isPlaying, 0);
+        }
+      }
+
       [audioEl, videoEl].forEach((m) => {
         m.addEventListener('timeupdate', syncUI);
         m.addEventListener('play', () => { isPlaying = true; syncUI(); });
         m.addEventListener('pause', () => { isPlaying = false; syncUI(); });
         m.addEventListener('ended', () => {
-          if (currentIdx + 1 < segs.length) loadSegment(currentIdx + 1, true, 0);
-          else { isPlaying = false; syncUI(); }
+          const segs = programs[currentProgIdx].segments || [];
+          if (currentSegIdx + 1 < segs.length) {
+            loadProgramSegment(currentProgIdx, currentSegIdx + 1, true, 0);
+          } else if (currentProgIdx + 1 < programs.length) {
+            loadProgramSegment(currentProgIdx + 1, 0, true, 0);
+          } else {
+            isPlaying = false;
+            syncUI();
+          }
         });
       });
 
@@ -1369,8 +1712,8 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         if (m.paused) m.play().catch(() => {});
         else m.pause();
       });
-      prevBtn.addEventListener('click', () => loadSegment(Math.max(0, currentIdx - 1), isPlaying, 0));
-      nextBtn.addEventListener('click', () => loadSegment(Math.min(segs.length - 1, currentIdx + 1), isPlaying, 0));
+      prevBtn.addEventListener('click', () => stepChapter(-1));
+      nextBtn.addEventListener('click', () => stepChapter(1));
       speedBtn.addEventListener('click', () => {
         speedIdx = (speedIdx + 1) % speeds.length;
         const rate = speeds[speedIdx];
@@ -1385,7 +1728,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         else if (e.code === 'ArrowLeft') prevBtn.click();
       });
 
-      loadSegment(0, false, 0);
+      loadProgramSegment(0, 0, false, 0);
     })();
   </script>
 </body>
@@ -1394,10 +1737,13 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
 
 
 def build_episode_page(episode_manifest: dict[str, Any], out_dir: Path) -> Path:
-    """Write index.html for one episode directory (e.g. site/20261210/index.html)."""
+    """Write index.html for one episode or daily multi-show bundle directory."""
     out_dir.mkdir(parents=True, exist_ok=True)
     safe_json = json.dumps(episode_manifest, ensure_ascii=False).replace("</", "<\\/")
-    page_title = escape(f"{episode_manifest['title']} — {episode_manifest['show']['title']}")
+    if "programs" in episode_manifest:
+        page_title = escape(f"{episode_manifest.get('date', '')} — {episode_manifest.get('title', 'MXHan 播客')}")
+    else:
+        page_title = escape(f"{episode_manifest['title']} — {episode_manifest['show']['title']}")
     html = (
         PLAYER_HTML_TEMPLATE.replace("__PAGE_TITLE__", page_title)
         .replace("__EPISODE_JSON__", safe_json)
@@ -1413,31 +1759,52 @@ def build_root_redirect_and_rss(episodes: list[dict[str, Any]], site_root: Path)
     episodes_sorted = sorted(episodes, key=lambda e: e["date"], reverse=True)
     latest = episodes_sorted[0]
     latest_slug = latest["date"].replace("-", "")
+    show_title = latest.get("show", {}).get("title") or latest.get("title", "MXHan 播客")
+    show_subtitle = latest.get("show", {}).get("subtitle") or latest.get("summary", "")
+    base_url = (latest.get("show", {}).get("siteBaseUrl") or latest.get("siteBaseUrl") or "https://mxhan.com/podcast").rstrip("/")
 
     redirect_html = f"""<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="refresh" content="0; url=./{latest_slug}/" />
-  <title>{escape(latest['show']['title'])}</title>
+  <title>{escape(show_title)}</title>
 </head>
 <body>
-  <p>正在前往最新一期：<a href="./{latest_slug}/">{escape(latest['title'])}</a></p>
+  <p>正在前往最新一期：<a href="./{latest_slug}/">{escape(latest.get('title', show_title))}</a></p>
 </body>
 </html>
 """
     (site_root / "index.html").write_text(redirect_html, encoding="utf-8")
 
-    base_url = latest["show"].get("siteBaseUrl", "https://mxhan.com/podcast").rstrip("/")
     rss_items: list[str] = []
     for ep in episodes_sorted:
         slug = ep["date"].replace("-", "")
         ep_url = f"{base_url}/{slug}/"
-        mp3_rel = ep["fullAudio"]["src"].lstrip("./")
-        mp3_url = f"{base_url}/{slug}/{mp3_rel}"
         pub_dt = datetime.fromisoformat(f"{ep['date']}T09:00:00+08:00").astimezone(timezone.utc)
-        rss_items.append(
-            f"""    <item>
+        if "programs" in ep:
+            for prog in ep["programs"]:
+                fa = prog.get("fullAudio") or {}
+                if not fa.get("src"):
+                    continue
+                mp3_rel = fa["src"].lstrip("./")
+                mp3_url = f"{base_url}/{slug}/{mp3_rel}"
+                rss_items.append(
+                    f"""    <item>
+      <title>{escape(f"{ep['date']} · {prog['title']}")}</title>
+      <link>{escape(ep_url)}</link>
+      <guid isPermaLink="false">{escape(f"{ep['date']}-{prog['id']}")}</guid>
+      <pubDate>{format_datetime(pub_dt)}</pubDate>
+      <description>{escape(prog.get('tagline', ''))}</description>
+      <enclosure url="{escape(mp3_url)}" length="{int(fa.get('bytes', 0))}" type="audio/mpeg" />
+      <itunes:duration>{int(round(fa.get('durationSec', 0)))}</itunes:duration>
+    </item>"""
+                )
+        else:
+            mp3_rel = ep["fullAudio"]["src"].lstrip("./")
+            mp3_url = f"{base_url}/{slug}/{mp3_rel}"
+            rss_items.append(
+                f"""    <item>
       <title>{escape(ep['title'])}</title>
       <link>{escape(ep_url)}</link>
       <guid isPermaLink="true">{escape(ep_url)}</guid>
@@ -1446,15 +1813,15 @@ def build_root_redirect_and_rss(episodes: list[dict[str, Any]], site_root: Path)
       <enclosure url="{escape(mp3_url)}" length="{int(ep['fullAudio']['bytes'])}" type="audio/mpeg" />
       <itunes:duration>{int(round(ep['fullAudio']['durationSec']))}</itunes:duration>
     </item>"""
-        )
+            )
 
     rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
   <channel>
-    <title>{escape(latest['show']['title'])}</title>
+    <title>{escape(show_title)}</title>
     <link>{escape(base_url)}/</link>
-    <language>{escape(latest['show'].get('language', 'zh-CN'))}</language>
-    <description>{escape(latest['show'].get('subtitle', ''))}</description>
+    <language>zh-CN</language>
+    <description>{escape(show_subtitle)}</description>
 {chr(10).join(rss_items)}
   </channel>
 </rss>

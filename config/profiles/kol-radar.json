@@ -1,31 +1,48 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "profileId": "kol-radar",
   "show": {
-    "title": "MXHan 大佬动态雷达",
-    "subtitle": "追踪科技、AI 与加密圈核心人物的真正有意思、够火的一手动态（可作为 Daily X 板块，也可独立成节目）",
+    "id": "kol-radar",
+    "title": "KOL 动态",
+    "tagline": "大佬发声 · 观点交锋 · 圈内热议",
+    "subtitle": "按当日真实热度弹性出片，只聊马斯克、纳德拉、OpenAI/Anthropic 核心人物及孙宇晨等人的有料动态",
+    "theme": "pulse-kol",
     "hostName": "大雄早报主播",
     "language": "zh-CN",
     "siteBaseUrl": "https://mxhan.com/podcast",
     "mode": "courseware"
   },
   "interests": {
-    "domain": "Tech, AI & Crypto KOL Radar",
+    "domain": "Global & China Tech/AI Leaders, Top Investors & Crypto KOLs",
     "watchlist": [
-      {"name": "Elon Musk", "handle": "@elonmusk", "group": "Tech/AI", "weight": 1.35},
-      {"name": "Satya Nadella", "handle": "@satyanadella", "group": "Tech/AI", "weight": 1.3},
+      {"name": "Elon Musk 马斯克", "handle": "@elonmusk", "group": "Global Tech/AI", "weight": 1.35},
+      {"name": "Satya Nadella 纳德拉", "handle": "@satyanadella", "group": "Global Tech/AI", "weight": 1.3},
       {"name": "Sam Altman", "handle": "@sama", "group": "OpenAI", "weight": 1.35},
       {"name": "Greg Brockman", "handle": "@gdb", "group": "OpenAI", "weight": 1.2},
+      {"name": "OpenAI Official", "handle": "@OpenAI", "group": "Official Lab", "weight": 1.25},
       {"name": "Dario Amodei", "handle": "@DarioAmodei", "group": "Anthropic", "weight": 1.3},
       {"name": "Jared Kaplan", "handle": "@jaredkaplan", "group": "Anthropic Chief Scientist", "weight": 1.25},
-      {"name": "Amanda Askell", "handle": "@AmandaAskell", "group": "Anthropic", "weight": 1.1},
-      {"name": "Demis Hassabis", "handle": "@demishassabis", "group": "DeepMind", "weight": 1.25},
-      {"name": "Andrej Karpathy", "handle": "@karpathy", "group": "AI", "weight": 1.3},
-      {"name": "Justin Sun 孙宇晨", "handle": "@justinsuntron", "group": "Crypto/Entertainment", "weight": 1.2}
+      {"name": "Anthropic Official", "handle": "@AnthropicAI", "group": "Official Lab", "weight": 1.25},
+      {"name": "Demis Hassabis", "handle": "@demishassabis", "group": "Google DeepMind", "weight": 1.25},
+      {"name": "Andrej Karpathy", "handle": "@karpathy", "group": "AI Builder", "weight": 1.3},
+      {"name": "段永平", "handle": "雪球/大道无形我有型", "group": "投资大佬", "weight": 1.35},
+      {"name": "Warren Buffett / Berkshire", "handle": "Berkshire Letters", "group": "投资大佬", "weight": 1.25},
+      {"name": "Paul Graham", "handle": "@paulg", "group": "投资与创业", "weight": 1.2},
+      {"name": "Cathie Wood", "handle": "@CathieDWood", "group": "投资大佬", "weight": 1.15},
+      {"name": "DeepSeek / 梁文锋", "handle": "@deepseek_ai", "group": "中国 Top AI", "weight": 1.4},
+      {"name": "字节 Seed / Seedance", "handle": "ByteDance Seed / Seedance", "group": "中国 Top AI", "weight": 1.35},
+      {"name": "小米 雷军 / 罗福莉", "handle": "@leijun / @_LuoFuli", "group": "中国 Top 科技", "weight": 1.3},
+      {"name": "阿里通义 Qwen / 林俊旸", "handle": "@Alibaba_Qwen", "group": "中国 Top AI", "weight": 1.3},
+      {"name": "腾讯混元 / 姚顺雨等核心团队", "handle": "Tencent Hunyuan", "group": "中国 Top AI", "weight": 1.2},
+      {"name": "月之暗面 Kimi / 杨植麟", "handle": "@Kimi_Moonshot", "group": "中国 Top AI", "weight": 1.25},
+      {"name": "智谱 / MiniMax / 宇树王兴兴", "handle": "Zhipu / MiniMax / Unitree", "group": "中国 Top 科技", "weight": 1.2},
+      {"name": "Justin Sun 孙宇晨", "handle": "@justinsuntron", "group": "Crypto/热点人物", "weight": 1.2}
     ],
     "focusKeywords": [
       "Musk", "马斯克", "Nadella", "纳德拉", "Sam Altman", "OpenAI",
       "Anthropic", "Dario", "Jared Kaplan", "DeepMind", "Karpathy",
+      "段永平", "大道", "巴菲特", "Paul Graham", "DeepSeek", "梁文锋",
+      "Seedance", "字节 Seed", "雷军", "罗福莉", "Qwen", "混元", "Kimi", "杨植麟",
       "Justin Sun", "孙宇晨", "孙哥", "公开表态", "路线图", "争议", "发布", "融资"
     ],
     "excludePatterns": [
@@ -33,16 +50,17 @@
     ]
   },
   "editorial": {
-    "minItems": 3,
+    "minItems": 1,
     "maxItems": 6,
     "minItemDurationSec": 30,
     "maxItemDurationSec": 180,
-    "targetTotalDurationSec": 480,
-    "maxTotalDurationSec": 1200,
+    "targetTotalDurationSec": 360,
+    "maxTotalDurationSec": 900,
+    "flexibleDuration": true,
     "minVideoItems": 0,
     "maxVideoItems": 2,
     "requireExplainerStructure": true,
-    "selectionPolicy": "仅收录真正有信息量、有戏剧性或高热度的原帖与表态；无聊日常与纯情绪转发一律过滤。"
+    "selectionPolicy": "时长完全按当日真实热度弹性控制（有几条爆点聊几条，绝不凑时长）；仅收录真正有信息量、有戏剧性或高热度的原帖与表态。"
   },
   "voice": {
     "engine": "edge_tts",
