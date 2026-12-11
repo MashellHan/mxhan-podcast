@@ -1,0 +1,31 @@
+name: Bug report
+description: Report a defect in the podcast pipeline, player UI, or RSS output
+labels: [bug]
+body:
+  - type: checkboxes
+    attributes:
+      label: Before filing
+      options:
+        - label: I searched existing issues and this is not a duplicate
+          required: true
+  - type: dropdown
+    attributes:
+      label: Area
+      options:
+        - Player UI / Storyboard (`podcast_studio/site/`)
+        - Source Adapters & Selector (`podcast_studio/sources/`, `selector.py`)
+        - TTS & Audio Pipeline (`podcast_studio/tts/`, `audio/`, `pipeline.py`)
+        - Security / CI / Automation
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What happened
+      description: Steps to reproduce, expected behavior, and actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Logs or screenshots
+      description: Redact any secrets or tokens before pasting.

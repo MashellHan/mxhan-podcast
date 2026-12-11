@@ -1,0 +1,26 @@
+name: Security or QA Finding
+description: Report a security finding, unsafe pattern, or QA regression
+labels: [security, qa-auto]
+body:
+  - type: dropdown
+    attributes:
+      label: Severity
+      options:
+        - P0 - Critical
+        - P1 - High
+        - P2 - Medium
+        - P3 - Low
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Fingerprint / Rule ID
+      description: Unique identifier used for issue deduplication (e.g. bandit:B602:path:line)
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Finding Details & Suggested Fix
+      description: Affected file(s), root cause, and expected remediation.
+    validations:
+      required: true
