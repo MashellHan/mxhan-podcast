@@ -38,6 +38,19 @@ class PodcastFrameworkTests(unittest.TestCase):
         gh_profile = load_profile(REPO_ROOT / "config/profiles/github-trending.json")
         self.assertEqual(gh_profile["profileId"], "github-trending")
 
+        mk_profile = load_profile(REPO_ROOT / "config/profiles/markets-finance.json")
+        self.assertEqual(mk_profile["profileId"], "markets-finance")
+        self.assertEqual(mk_profile["show"]["theme"], "markets-gold")
+
+    def test_profile_extends_overlay_and_env_expansion(self) -> None:
+        overlay = load_profile(REPO_ROOT / "config/profiles/personal-overlay.example.json")
+        self.assertEqual(overlay["profileId"], "my-markets-exclusive")
+        self.assertEqual(overlay["show"]["theme"], "markets-gold")
+        by_id = {s["id"]: s for s in overlay["sources"]}
+        self.assertIn("us-hk-market-feed", by_id)
+        self.assertTrue(by_id["personal-trading-exclusive"]["enabled"])
+        self.assertTrue(by_id["personal-trading-exclusive"]["exclusive"])
+
     def test_custom_json_source_and_selector_filtering(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             items_file = Path(tmp) / "macro.json"

@@ -6,3 +6,5 @@ output/
 *.wav
 *.tmp
 .env
+config/local/
+content/private/

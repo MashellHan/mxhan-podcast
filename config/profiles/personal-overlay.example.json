@@ -1,0 +1,25 @@
+{
+  "extends": "../profiles/markets-finance.json",
+  "profileId": "my-markets-exclusive",
+  "show": {
+    "title": "财经理财 · 专属版",
+    "tagline": "美股 · 港股 · 我的专属交易复盘"
+  },
+  "interests": {
+    "focusKeywords": [
+      "英伟达", "微软", "恒生科技", "红利低波", "我的持仓", "风控门禁", "T+N复盘"
+    ]
+  },
+  "sources": [
+    {
+      "id": "personal-trading-exclusive",
+      "type": "json_items",
+      "enabled": true,
+      "exclusive": true,
+      "weight": 1.5,
+      "config": {
+        "path": "./content/private/trading-signals.json"
+      }
+    }
+  ]
+}

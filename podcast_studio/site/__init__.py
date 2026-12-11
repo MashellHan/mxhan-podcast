@@ -93,6 +93,16 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       --grid-size: 40px;
     }
 
+    /* Program Theme 4: 财经理财 — Emerald & Gold Market Desk */
+    html[data-show-theme="markets-gold"] {
+      --accent: #10b981;
+      --accent-2: #f59e0b;
+      --accent-glow: rgba(16, 185, 129, 0.26);
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-soft-2: rgba(245, 158, 11, 0.12);
+      --grid-size: 28px;
+    }
+
     html[data-theme="light"] {
       --bg: #f6f4ef;
       --bg-grid: rgba(30, 41, 59, 0.045);
@@ -124,6 +134,13 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       --accent-glow: rgba(124, 58, 237, 0.20);
       --accent-soft: rgba(124, 58, 237, 0.10);
       --accent-soft-2: rgba(225, 29, 72, 0.09);
+    }
+    html[data-theme="light"][data-show-theme="markets-gold"] {
+      --accent: #059669;
+      --accent-2: #b45309;
+      --accent-glow: rgba(5, 150, 105, 0.20);
+      --accent-soft: rgba(5, 150, 105, 0.10);
+      --accent-soft-2: rgba(180, 83, 9, 0.09);
     }
 
     * { box-sizing: border-box; }
@@ -1231,6 +1248,11 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       --prog-soft: rgba(192, 132, 252, 0.14);
       --prog-border: rgba(192, 132, 252, 0.36);
     }
+    .program-group[data-prog-theme="markets-gold"] {
+      --prog-color: #10b981;
+      --prog-soft: rgba(16, 185, 129, 0.14);
+      --prog-border: rgba(16, 185, 129, 0.36);
+    }
     html[data-theme="light"] .program-group {
       --prog-color: #c84b1e;
       --prog-soft: rgba(200, 75, 30, 0.10);
@@ -1246,6 +1268,11 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       --prog-color: #7c3aed;
       --prog-soft: rgba(124, 58, 237, 0.10);
       --prog-border: rgba(124, 58, 237, 0.30);
+    }
+    html[data-theme="light"] .program-group[data-prog-theme="markets-gold"] {
+      --prog-color: #059669;
+      --prog-soft: rgba(5, 150, 105, 0.10);
+      --prog-border: rgba(5, 150, 105, 0.30);
     }
     .program-group.active {
       border-color: var(--prog-border);
@@ -1345,6 +1372,23 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     .rundown-item.active .idx-pill { background: var(--prog-color); color: #fff; }
     html[data-theme="dark"] .program-group[data-prog-theme="blueprint-github"] .rundown-item.active .idx-pill { color: #06141a; }
     .item-title { font-size: 12.8px; font-weight: 600; line-height: 1.34; }
+    .exclusive-tag {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      vertical-align: middle;
+      background: rgba(245, 158, 11, 0.18);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    html[data-theme="light"] .exclusive-tag {
+      background: rgba(180, 83, 9, 0.12);
+      color: #b45309;
+      border-color: rgba(180, 83, 9, 0.28);
+    }
     .item-dur { font-family: var(--mono); font-size: 11px; color: var(--muted); padding-top: 2px; }
   </style>
 </head>
@@ -1772,9 +1816,10 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         (p.segments || []).forEach((seg, sIdx) => {
           const li = document.createElement('li');
           li.className = 'rundown-item';
+          const badge = seg.exclusive ? '<span class="exclusive-tag">专属</span>' : '';
           li.innerHTML = `
             <span class="idx-pill">${String(sIdx + 1).padStart(2, '0')}</span>
-            <div class="item-title">${escapeHtml(seg.title)}</div>
+            <div class="item-title">${escapeHtml(seg.title)}${badge}</div>
             <span class="item-dur">${fmt(seg.durationSec)}</span>
           `;
           li.addEventListener('click', () => loadProgramSegment(pIdx, sIdx, true, 0));

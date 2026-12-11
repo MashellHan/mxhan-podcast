@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "profileId": "markets-finance",
+  "show": {
+    "id": "markets-finance",
+    "title": "财经理财",
+    "tagline": "美股 · 港股 · 宏观资金面 · 专属策略信号",
+    "subtitle": "追踪美股、港股核心异动与宏观理财信号；通过 config/local 覆盖层可接入个人专属持仓与交易复盘",
+    "theme": "markets-gold",
+    "hostName": "财经播报主播",
+    "language": "zh-CN",
+    "siteBaseUrl": "https://mxhan.com/podcast",
+    "mode": "courseware"
+  },
+  "interests": {
+    "domain": "US/HK Equities, Macro Finance & Personal Trading Signals",
+    "markets": ["US", "HK", "CN-A"],
+    "focusKeywords": [
+      "美股", "纳斯达克", "标普", "英伟达", "微软", "苹果", "谷歌", "Meta", "特斯拉",
+      "港股", "恒生科技", "腾讯", "阿里", "小米", "美团", "中概股",
+      "美联储", "CPI", "利率", "财报", "估值", "现金流", "回撤", "风控", "仓位", "ETF"
+    ],
+    "excludePatterns": ["稳赚不赔", "内部拉升群", "荐股喊单", "保本翻倍"]
+  },
+  "editorial": {
+    "minItems": 2,
+    "maxItems": 6,
+    "minItemDurationSec": 30,
+    "maxItemDurationSec": 180,
+    "targetTotalDurationSec": 360,
+    "maxTotalDurationSec": 900,
+    "flexibleLength": true,
+    "minVideoItems": 0,
+    "maxVideoItems": 1,
+    "requireExplainerStructure": true
+  },
+  "voice": {
+    "engine": "edge_tts",
+    "defaultSpeaker": "host",
+    "speakers": {
+      "host": { "voice": "zh-CN-YunyangNeural", "rate": "+3%", "pitch": "+0Hz" }
+    },
+    "targetLufs": -16.0,
+    "truePeakDb": -1.5,
+    "lra": 11.0,
+    "pronunciationMap": {
+      "ETF": "E T F",
+      "CPI": "C P I",
+      "PCE": "P C E",
+      "PE": "P E",
+      "EPS": "E P S",
+      "AI": "AI"
+    }
+  },
+  "sources": [
+    {
+      "id": "us-hk-market-feed",
+      "type": "json_items",
+      "enabled": true,
+      "weight": 1.1,
+      "config": {
+        "path": "${VISUALCAST_MARKETS_FEED:-./content/private/markets-brief.json}"
+      }
+    },
+    {
+      "id": "personal-trading-exclusive",
+      "type": "json_items",
+      "enabled": false,
+      "exclusive": true,
+      "weight": 1.4,
+      "config": {
+        "path": "${VISUALCAST_TRADING_FEED:-./content/private/trading-signals.json}"
+      }
+    }
+  ]
+}
