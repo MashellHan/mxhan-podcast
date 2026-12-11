@@ -157,14 +157,170 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       gap: 12px;
       padding: 0 2px;
     }
-    .brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+    .brand { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
     .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -.015em; }
-    .brand-date {
+
+    /* Edition Date Stepper + Calendar Popover */
+    .date-picker {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      overflow: visible;
+    }
+    .date-step {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--fg);
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+    .date-step:first-child { border-radius: 9px 0 0 9px; border-right: 1px solid var(--line); }
+    .date-step:last-of-type { border-radius: 0 9px 9px 0; border-left: 1px solid var(--line); }
+    .date-step:hover:not(:disabled) { background: var(--surface-2); color: var(--accent); }
+    .date-step:disabled { opacity: 0.34; cursor: not-allowed; }
+    .date-step svg { width: 15px; height: 15px; }
+    .date-trigger {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      height: 30px;
+      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+    .date-trigger:hover { background: var(--surface-2); color: var(--accent); }
+    .date-trigger .cal-ico { width: 13px; height: 13px; color: var(--accent); }
+    .date-trigger .chev { width: 12px; height: 12px; color: var(--muted); transition: transform .18s ease; }
+    .date-picker.open .date-trigger .chev { transform: rotate(180deg); }
+    .cal-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 286px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36);
+      z-index: 40;
+      display: none;
+    }
+    html[data-theme="light"] .cal-popover {
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.14);
+    }
+    .date-picker.open .cal-popover { display: block; animation: subFade .16s ease both; }
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cal-month-label {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: .01em;
+    }
+    .cal-nav-btn {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--fg);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .cal-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-cell {
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       font-family: var(--mono);
       font-size: 12px;
-      color: var(--accent);
-      font-weight: 700;
+      text-decoration: none;
+      position: relative;
+      border: 1px solid transparent;
     }
+    .cal-cell.empty { pointer-events: none; }
+    .cal-cell.disabled { color: var(--muted); opacity: 0.34; cursor: default; }
+    .cal-cell.available {
+      color: var(--fg);
+      font-weight: 700;
+      background: var(--surface-2);
+      border-color: var(--line);
+      cursor: pointer;
+    }
+    .cal-cell.available::after {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 2px;
+    }
+    .cal-cell.available:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .cal-cell.current {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+    .cal-cell.current::after { background: #fff; }
+    html[data-theme="dark"][data-show-theme="blueprint-github"] .cal-cell.current { color: #06141a; }
+    html[data-theme="dark"][data-show-theme="blueprint-github"] .cal-cell.current::after { background: #06141a; }
+    .cal-foot {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .cal-foot a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .cal-foot a:hover { text-decoration: underline; }
 
     /* Three-Show Daily Switcher */
     .show-switcher {
@@ -1198,7 +1354,34 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     <header class="topbar">
       <div class="brand">
         <span class="brand-name" id="bundleTitle"></span>
-        <span class="brand-date" id="episodeDate"></span>
+        <div class="date-picker" id="datePicker">
+          <button class="date-step" id="prevDateBtn" type="button" aria-label="上一期">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+          </button>
+          <button class="date-trigger" id="dateTrigger" type="button" aria-haspopup="dialog" aria-expanded="false">
+            <svg class="cal-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M6.5 2.5v3M13.5 2.5v3M3 8.5h14"/></svg>
+            <span id="episodeDate"></span>
+            <svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 8 4 4 4-4"/></svg>
+          </button>
+          <button class="date-step" id="nextDateBtn" type="button" aria-label="下一期">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
+          </button>
+          <div class="cal-popover" id="calPopover" role="dialog" aria-label="按日历选择播客日期">
+            <div class="cal-head">
+              <button class="cal-nav-btn" id="calPrevMonth" type="button" aria-label="上个月">‹</button>
+              <span class="cal-month-label" id="calMonthLabel"></span>
+              <button class="cal-nav-btn" id="calNextMonth" type="button" aria-label="下个月">›</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-foot">
+              <span id="calCountText"></span>
+              <a id="calLatestLink" href="../">回到最新一期</a>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="show-switcher" id="showSwitcher" role="tablist" aria-label="今日节目频道"></div>
       <nav class="nav-actions">
@@ -1423,8 +1606,116 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
 
       const dayTotalSec = progMeta.reduce((acc, m) => acc + m.totalSec, 0);
       document.getElementById('bundleTitle').textContent = bundle.title || 'MXHan 日播';
-      document.getElementById('episodeDate').textContent = bundle.date || '';
+      const curDateStr = String(bundle.date || '');
+      document.getElementById('episodeDate').textContent = curDateStr.replace(/-/g, '.');
       document.getElementById('rundownSummary').textContent = `${programs.length} 档 · ${fmt(dayTotalSec)}`;
+
+      // Calendar Date Picker & Prev/Next Edition Switcher
+      const datePicker = document.getElementById('datePicker');
+      const dateTrigger = document.getElementById('dateTrigger');
+      const prevDateBtn = document.getElementById('prevDateBtn');
+      const nextDateBtn = document.getElementById('nextDateBtn');
+      const calMonthLabel = document.getElementById('calMonthLabel');
+      const calGrid = document.getElementById('calGrid');
+      const calPrevMonth = document.getElementById('calPrevMonth');
+      const calNextMonth = document.getElementById('calNextMonth');
+      const calCountText = document.getElementById('calCountText');
+      const calLatestLink = document.getElementById('calLatestLink');
+
+      const rawDates = Array.isArray(bundle.availableDates) && bundle.availableDates.length
+        ? bundle.availableDates
+        : (curDateStr ? [{ date: curDateStr, url: './' }] : []);
+      const sortedDates = [...rawDates]
+        .filter((d) => d && d.date)
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const dateMap = new Map(sortedDates.map((d) => [d.date, d]));
+      const curDateIdx = sortedDates.findIndex((d) => d.date === curDateStr);
+
+      function goToEdition(item) {
+        if (!item || !item.url) return;
+        window.location.href = item.url;
+      }
+
+      if (curDateIdx >= 0 && curDateIdx + 1 < sortedDates.length) {
+        const older = sortedDates[curDateIdx + 1];
+        prevDateBtn.title = `上一期：${older.date.replace(/-/g, '.')}`;
+        prevDateBtn.addEventListener('click', () => goToEdition(older));
+      } else {
+        prevDateBtn.disabled = true;
+        prevDateBtn.title = '已经是最早一期';
+      }
+
+      if (curDateIdx > 0) {
+        const newer = sortedDates[curDateIdx - 1];
+        nextDateBtn.title = `下一期：${newer.date.replace(/-/g, '.')}`;
+        nextDateBtn.addEventListener('click', () => goToEdition(newer));
+      } else {
+        nextDateBtn.disabled = true;
+        nextDateBtn.title = '已经是最新一期';
+      }
+
+      const initParts = (curDateStr || '2026-12-10').split('-').map(Number);
+      let viewYear = initParts[0] || 2026;
+      let viewMonth = (initParts[1] || 12) - 1;
+
+      function renderCalendar() {
+        calMonthLabel.textContent = `${viewYear}年 ${String(viewMonth + 1).padStart(2, '0')}月`;
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const cells = [];
+        for (let i = 0; i < startOffset; i++) {
+          cells.push('<span class="cal-cell empty"></span>');
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const hit = dateMap.get(iso);
+          if (hit) {
+            const isCur = iso === curDateStr;
+            const label = hit.programsCount ? `${iso}（${hit.programsCount} 档）` : iso;
+            cells.push(`<a class="cal-cell available${isCur ? ' current' : ''}" href="${escapeHtml(hit.url)}" title="${escapeHtml(label)}"${isCur ? ' aria-current="page"' : ''}>${day}</a>`);
+          } else {
+            cells.push(`<span class="cal-cell disabled">${day}</span>`);
+          }
+        }
+        calGrid.innerHTML = cells.join('');
+        calCountText.textContent = `已归档 ${sortedDates.length} 期`;
+        if (sortedDates.length) {
+          calLatestLink.href = sortedDates[0].url;
+          calLatestLink.style.display = sortedDates[0].date === curDateStr ? 'none' : 'inline';
+        }
+      }
+
+      function setCalOpen(open) {
+        datePicker.classList.toggle('open', open);
+        dateTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) renderCalendar();
+      }
+
+      dateTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setCalOpen(!datePicker.classList.contains('open'));
+      });
+      calPrevMonth.addEventListener('click', (e) => {
+        e.stopPropagation();
+        viewMonth -= 1;
+        if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+        renderCalendar();
+      });
+      calNextMonth.addEventListener('click', (e) => {
+        e.stopPropagation();
+        viewMonth += 1;
+        if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+        renderCalendar();
+      });
+      document.addEventListener('click', (e) => {
+        if (datePicker.classList.contains('open') && !datePicker.contains(e.target)) {
+          setCalOpen(false);
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && datePicker.classList.contains('open')) setCalOpen(false);
+      });
 
       function updateThemeBtn() {
         const cur = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -2123,14 +2414,55 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
 """
 
 
-def build_episode_page(episode_manifest: dict[str, Any], out_dir: Path) -> Path:
+def _discover_available_dates(site_root: Path, current_manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    """Collect published episode dates under site_root for calendar date switching."""
+    found: dict[str, dict[str, Any]] = {}
+    if site_root.is_dir():
+        for child in sorted(site_root.iterdir()):
+            if not child.is_dir() or len(child.name) != 8 or not child.name.isdigit():
+                continue
+            for fname in ("bundle.json", "episode.json"):
+                fp = child / fname
+                if fp.is_file():
+                    try:
+                        m = json.loads(fp.read_text(encoding="utf-8"))
+                        dt = m.get("date")
+                        if dt:
+                            found[dt] = {
+                                "date": dt,
+                                "url": f"../{dt.replace('-', '')}/",
+                                "programsCount": len(m.get("programs", [])) or 1,
+                            }
+                    except Exception:
+                        pass
+                    break
+    cur_dt = current_manifest.get("date")
+    if cur_dt:
+        found[cur_dt] = {
+            "date": cur_dt,
+            "url": f"../{cur_dt.replace('-', '')}/",
+            "programsCount": len(current_manifest.get("programs", [])) or 1,
+        }
+    return sorted(found.values(), key=lambda x: x["date"], reverse=True)
+
+
+def build_episode_page(
+    episode_manifest: dict[str, Any],
+    out_dir: Path,
+    available_dates: list[dict[str, Any]] | None = None,
+) -> Path:
     """Write index.html for one episode or daily multi-show bundle directory."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    safe_json = json.dumps(episode_manifest, ensure_ascii=False).replace("</", "<\\/")
-    if "programs" in episode_manifest:
-        page_title = escape(f"{episode_manifest.get('date', '')} — {episode_manifest.get('title', 'MXHan 播客')}")
+    payload = dict(episode_manifest)
+    if available_dates is not None:
+        payload["availableDates"] = available_dates
+    elif "availableDates" not in payload:
+        payload["availableDates"] = _discover_available_dates(out_dir.parent, episode_manifest)
+    safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    if "programs" in payload:
+        page_title = escape(f"{payload.get('date', '')} — {payload.get('title', 'MXHan 播客')}")
     else:
-        page_title = escape(f"{episode_manifest['title']} — {episode_manifest['show']['title']}")
+        page_title = escape(f"{payload['title']} — {payload['show']['title']}")
     html = (
         PLAYER_HTML_TEMPLATE.replace("__PAGE_TITLE__", page_title)
         .replace("__EPISODE_JSON__", safe_json)
