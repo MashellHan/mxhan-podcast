@@ -1071,8 +1071,8 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       const timeReadout = document.getElementById('timeReadout');
       const timelineBar = document.getElementById('timelineBar');
 
-      const speeds = [1.0, 1.25, 1.5, 1.75];
-      let speedIdx = 0;
+      const speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+      let speedIdx = 1;
       let currentProgIdx = 0;
       let currentSegIdx = 0;
       let currentSceneIdx = -1;
@@ -1717,7 +1717,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       speedBtn.addEventListener('click', () => {
         speedIdx = (speedIdx + 1) % speeds.length;
         const rate = speeds[speedIdx];
-        speedBtn.textContent = `${rate}x`;
+        speedBtn.textContent = `${Number.isInteger(rate) ? rate.toFixed(1) : rate}x`;
         audioEl.playbackRate = rate;
         videoEl.playbackRate = rate;
       });
