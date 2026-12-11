@@ -35,6 +35,9 @@ def select_candidates(items: list[SourceItem], profile: dict[str, Any]) -> tuple
         score = 10.0 * float(item.metrics.get("sourceWeight", 1.0))
         reasons: list[str] = []
 
+        if item.exclusive:
+            score += 4.0
+            reasons.append("exclusive_source")
         if item.is_deep_dive:
             score += 8.0
             reasons.append("deep_dive_or_lead")

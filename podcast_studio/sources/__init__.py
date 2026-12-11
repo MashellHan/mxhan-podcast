@@ -234,10 +234,17 @@ def load_json_items(source_cfg: dict[str, Any], edition_date: str) -> list[Sourc
     """Load arbitrary user-maintained JSON items so any topic can plug into the framework."""
     cfg = source_cfg["config"]
     path = Path(cfg["path"]).expanduser()
+    if not path.is_file():
+        if source_cfg.get("optional", False) or cfg.get("optional", False):
+            return []
+        raise FileNotFoundError(f"JSON source file not found: {path}")
     raw = json.loads(path.read_text(encoding="utf-8"))
     rows = raw["items"] if isinstance(raw, dict) and "items" in raw else raw
+    source_exclusive = bool(source_cfg.get("exclusive", False))
     items: list[SourceItem] = []
     for idx, row in enumerate(rows, start=1):
+        row_metrics = row.get("metrics")
+        metrics = dict(row_metrics) if isinstance(row_metrics, dict) else {}
         items.append(
             SourceItem(
                 id=str(row.get("id") or f"json:{source_cfg['id']}:{idx:02d}"),
@@ -253,6 +260,8 @@ def load_json_items(source_cfg: dict[str, Any], edition_date: str) -> list[Sourc
                 source_url=str(row.get("sourceUrl", "")).strip(),
                 published_at=str(row.get("publishedAt", edition_date)),
                 tags=list(row.get("tags") or []),
+                metrics=metrics,
+                exclusive=bool(row.get("exclusive", source_exclusive)),
             )
         )
     return items
@@ -270,7 +279,10 @@ def collect_sources(profile: dict[str, Any], edition_date: str) -> list[SourceIt
             raise ValueError(f"Unknown source adapter type: {source_type}. Available: {sorted(ADAPTER_REGISTRY)}")
         loaded = adapter(source_cfg, edition_date)
         weight = float(source_cfg.get("weight", 1.0))
+        source_exclusive = bool(source_cfg.get("exclusive", False))
         for item in loaded:
             item.metrics["sourceWeight"] = weight
+            if source_exclusive and not item.exclusive:
+                item.exclusive = True
         collected.extend(loaded)
     return collected

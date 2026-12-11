@@ -35,6 +35,7 @@ class SourceItem:
     published_at: str = ""
     tags: list[str] = field(default_factory=list)
     metrics: dict[str, Any] = field(default_factory=dict)
+    exclusive: bool = False
     verified: bool = False
     is_deep_dive: bool = False
     video: VideoAttachment | None = None
@@ -62,6 +63,7 @@ class ScriptSegment:
     problem_solved: str | None = None
     key_takeaway: str | None = None
     highlights: list[str] = field(default_factory=list)
+    exclusive: bool = False
     # Phase 2 forward-compatible hooks (ignored when mode == "audio-only")
     video_ref: dict[str, Any] | None = None
     pause_after_ms: int = 550

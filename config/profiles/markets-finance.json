@@ -57,6 +57,7 @@
       "id": "us-hk-market-feed",
       "type": "json_items",
       "enabled": true,
+      "optional": true,
       "weight": 1.1,
       "config": {
         "path": "${VISUALCAST_MARKETS_FEED:-./content/private/markets-brief.json}"

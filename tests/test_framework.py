@@ -97,6 +97,114 @@ class PodcastFrameworkTests(unittest.TestCase):
             self.assertEqual([r.id for r in rejected], ["m2"])
             self.assertIn("excluded_by_pattern", rejected[0].score_reasons)
 
+    def test_json_items_preserves_exclusive_metrics_and_optional_source(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            items_file = Path(tmp) / "exclusive.json"
+            items_file.write_text(
+                json.dumps(
+                    {
+                        "schemaVersion": 1,
+                        "items": [
+                            {
+                                "id": "ex1",
+                                "title": "专属策略复盘：严控回撤与仓位纪律",
+                                "summary": "围绕三轨模拟盘与跨市场观察池，梳理今日仓位压降与风控过闸记录。" * 2,
+                                "whyItMatters": "检验交易纪律是否落地执行。",
+                                "category": "专属炒股",
+                                "tags": ["风控门禁", "仓位"],
+                                "exclusive": True,
+                                "metrics": {"positionRatioPct": 19.53, "holdingCount": 6},
+                            },
+                            {
+                                "id": "ex2",
+                                "title": "继承源级别专属标记的策略观察",
+                                "summary": "当单个条目未显式写 exclusive 字段时，继承数据源的 exclusive 配置。" * 2,
+                                "whyItMatters": "降低外部导出器接入成本。",
+                                "metrics": {"winRatePct": 57.1},
+                            },
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            profile = {
+                "profileId": "exclusive-test",
+                "interests": {"focusKeywords": ["风控门禁", "仓位"], "excludePatterns": []},
+                "editorial": {"maxItems": 5},
+                "sources": [
+                    {
+                        "id": "missing-optional-feed",
+                        "type": "json_items",
+                        "enabled": True,
+                        "optional": True,
+                        "weight": 1.0,
+                        "config": {"path": str(Path(tmp) / "does-not-exist.json")},
+                    },
+                    {
+                        "id": "personal-trading-exclusive",
+                        "type": "json_items",
+                        "enabled": True,
+                        "exclusive": True,
+                        "weight": 1.5,
+                        "config": {"path": str(items_file)},
+                    },
+                ],
+            }
+            items = collect_sources(profile, "2026-12-11")
+            self.assertEqual(len(items), 2)
+            self.assertTrue(all(it.exclusive for it in items))
+            self.assertEqual(items[0].metrics["positionRatioPct"], 19.53)
+            self.assertEqual(items[0].metrics["holdingCount"], 6)
+            self.assertEqual(items[0].metrics["sourceWeight"], 1.5)
+            self.assertEqual(items[1].metrics["winRatePct"], 57.1)
+
+            selected, rejected = select_candidates(items, profile)
+            self.assertEqual(len(selected), 2)
+            self.assertEqual(rejected, [])
+            self.assertIn("exclusive_source", selected[0].score_reasons)
+            self.assertTrue(selected[0].to_dict()["exclusive"])
+
+    def test_site_renders_exclusive_segment_badge(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site_root = Path(tmp)
+            ep_dir = site_root / "20261211"
+            manifest = {
+                "profileId": "markets-finance",
+                "date": "2026-12-11",
+                "mode": "courseware",
+                "title": "财经理财专属测试",
+                "summary": "测试专属徽章透传",
+                "show": {
+                    "title": "财经理财",
+                    "subtitle": "副标题",
+                    "theme": "markets-gold",
+                    "language": "zh-CN",
+                    "siteBaseUrl": "https://mxhan.com/podcast",
+                },
+                "editorialReport": {"candidateCount": 3, "selectedCount": 1},
+                "audioMetrics": {"totalDurationSec": 120.0, "integratedLufs": "-16.0"},
+                "fullAudio": {"src": "./media/full.mp3", "durationSec": 120.0, "bytes": 12345},
+                "segments": [
+                    {
+                        "id": "t1",
+                        "kind": "topic",
+                        "type": "audio",
+                        "title": "三轨模拟盘复盘",
+                        "exclusive": True,
+                        "metrics": {"positionRatioPct": 19.53},
+                        "src": "./media/01.mp3",
+                        "durationSec": 60.0,
+                        "spokenText": "内容",
+                        "cues": [],
+                    }
+                ],
+            }
+            page = build_episode_page(manifest, ep_dir)
+            html = page.read_text(encoding="utf-8")
+            self.assertIn('"exclusive": true', html)
+            self.assertIn("exclusive-tag", html)
+
     def test_pronunciation_map_word_boundaries(self) -> None:
         out = apply_pronunciation_map(
             "OpenSpec 用 CLI 和 MCP 接入 CI 流程，不会误伤 SPECIAL。",

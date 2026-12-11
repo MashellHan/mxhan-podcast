@@ -194,6 +194,8 @@ def build_episode(
                 "sourceUrl": seg.get("sourceUrl", ""),
                 "sourceLabel": seg.get("sourceLabel", ""),
                 "sourceItemId": seg.get("sourceItemId", ""),
+                "exclusive": bool(seg.get("exclusive", False)),
+                "metrics": seg.get("metrics") if isinstance(seg.get("metrics"), dict) else {},
                 "videoCandidate": seg.get("videoCandidate"),
                 "storyboard": resolved_sb,
             }
@@ -290,7 +292,7 @@ def rebuild_site_from_script(
         src_seg = script_by_id.get(seg_m["id"])
         if not src_seg:
             continue
-        for field in ("title", "category", "whatItIs", "problemSolved", "keyTakeaway", "highlights", "sourceUrl", "sourceLabel"):
+        for field in ("title", "category", "whatItIs", "problemSolved", "keyTakeaway", "highlights", "sourceUrl", "sourceLabel", "exclusive", "metrics"):
             if field in src_seg:
                 seg_m[field] = src_seg[field]
         seg_m["storyboard"] = resolve_storyboard_beats(
