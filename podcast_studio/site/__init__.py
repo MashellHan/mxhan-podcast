@@ -137,12 +137,12 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Designed viewport frame — centers a tall ~80vh studio cleanly */
+    /* Designed viewport frame — generous ~97vw studio width & ~84vh stage */
     .frame {
-      max-width: 1700px;
-      width: min(1700px, 95vw);
+      max-width: 1920px;
+      width: min(1920px, 97vw);
       margin: 0 auto;
-      padding: clamp(16px, 2.4vh, 28px) clamp(12px, 1.8vw, 24px) 44px;
+      padding: clamp(14px, 2vh, 24px) clamp(12px, 1.5vw, 22px) 44px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -233,13 +233,13 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     }
     .pill:hover { border-color: var(--accent); color: var(--fg); }
 
-    /* Main 2-column Studio — intentionally proportioned to ~80vh on desktop */
+    /* Main 2-column Studio — wider right rundown (+20%) & roomier viewport */
     .workspace {
       display: grid;
-      grid-template-columns: minmax(0, 2.02fr) minmax(305px, 0.56fr);
+      grid-template-columns: minmax(0, 1.98fr) minmax(370px, 0.72fr);
       gap: 18px;
       align-items: stretch;
-      height: clamp(560px, 80vh, 860px);
+      height: clamp(580px, 84vh, 920px);
     }
     @media (max-width: 1080px) {
       .frame { justify-content: flex-start; min-height: auto; }
