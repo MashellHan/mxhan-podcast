@@ -979,24 +979,122 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       flex: 1 1 0;
       min-height: 0;
       overflow-y: auto;
-      padding: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
-    .program-group { display: flex; flex-direction: column; gap: 4px; }
+    .program-group {
+      --prog-color: #f97316;
+      --prog-soft: rgba(249, 115, 22, 0.13);
+      --prog-border: rgba(249, 115, 22, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--prog-color);
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .program-group[data-prog-theme="blueprint-github"] {
+      --prog-color: #22d3ee;
+      --prog-soft: rgba(34, 211, 238, 0.13);
+      --prog-border: rgba(34, 211, 238, 0.36);
+    }
+    .program-group[data-prog-theme="pulse-kol"] {
+      --prog-color: #c084fc;
+      --prog-soft: rgba(192, 132, 252, 0.14);
+      --prog-border: rgba(192, 132, 252, 0.36);
+    }
+    html[data-theme="light"] .program-group {
+      --prog-color: #c84b1e;
+      --prog-soft: rgba(200, 75, 30, 0.10);
+      --prog-border: rgba(200, 75, 30, 0.30);
+      background: rgba(241, 238, 231, 0.72);
+    }
+    html[data-theme="light"] .program-group[data-prog-theme="blueprint-github"] {
+      --prog-color: #0284c7;
+      --prog-soft: rgba(2, 132, 199, 0.10);
+      --prog-border: rgba(2, 132, 199, 0.30);
+    }
+    html[data-theme="light"] .program-group[data-prog-theme="pulse-kol"] {
+      --prog-color: #7c3aed;
+      --prog-soft: rgba(124, 58, 237, 0.10);
+      --prog-border: rgba(124, 58, 237, 0.30);
+    }
+    .program-group.active {
+      border-color: var(--prog-border);
+      border-left-color: var(--prog-color);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
     .program-group-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 8px 3px;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--prog-soft);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease;
+    }
+    .program-group-head:hover {
+      border-color: var(--prog-border);
+    }
+    .program-group-head.active {
+      border-color: var(--prog-border);
+    }
+    .prog-head-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .prog-index {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--prog-color);
+      color: #fff;
+      flex-shrink: 0;
+      letter-spacing: .02em;
+    }
+    html[data-theme="dark"] .program-group[data-prog-theme="blueprint-github"] .prog-index {
+      color: #06141a;
+    }
+    .prog-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--fg);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .program-group-head.active .prog-title {
+      color: var(--prog-color);
+    }
+    .prog-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-family: var(--mono);
       font-size: 11.5px;
       font-weight: 700;
-      color: var(--muted);
-      letter-spacing: .04em;
+      color: var(--prog-color);
     }
-    .program-group-head.active { color: var(--accent); }
-    .rundown-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .prog-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .rundown-list { list-style: none; margin: 0; padding: 0 2px 2px; display: flex; flex-direction: column; gap: 3px; }
     .rundown-item {
       display: grid;
       grid-template-columns: 26px minmax(0, 1fr) auto;
@@ -1007,8 +1105,8 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       cursor: pointer;
       border: 1px solid transparent;
     }
-    .rundown-item:hover { background: var(--surface-2); }
-    .rundown-item.active { background: var(--accent-soft); border-color: var(--accent); }
+    .rundown-item:hover { background: var(--surface); }
+    .rundown-item.active { background: var(--surface); border-color: var(--prog-color); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); }
     .idx-pill {
       width: 23px;
       height: 23px;
@@ -1018,11 +1116,11 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--muted);
     }
-    .rundown-item.active .idx-pill { background: var(--accent); color: #fff; }
-    html[data-theme="dark"][data-show-theme="blueprint-github"] .rundown-item.active .idx-pill { color: #06141a; }
+    .rundown-item.active .idx-pill { background: var(--prog-color); color: #fff; }
+    html[data-theme="dark"] .program-group[data-prog-theme="blueprint-github"] .rundown-item.active .idx-pill { color: #06141a; }
     .item-title { font-size: 12.8px; font-weight: 600; line-height: 1.34; }
     .item-dur { font-family: var(--mono); font-size: 11px; color: var(--muted); padding-top: 2px; }
   </style>
@@ -1264,6 +1362,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
 
       // Build top 3-show switcher + right-rail grouped daily bundle playlist
       const tabEls = [];
+      const groupEls = [];
       const groupHeadEls = [];
       const rundownItemEls = [];
 
@@ -1277,12 +1376,25 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
         showSwitcher.appendChild(tab);
         tabEls.push(tab);
 
-        const grp = document.createElement('div');
+        const grp = document.createElement('section');
         grp.className = 'program-group';
+        grp.setAttribute('data-prog-theme', p.theme || 'editorial-x');
         const gHead = document.createElement('div');
         gHead.className = 'program-group-head';
-        gHead.innerHTML = `<span>${escapeHtml(p.title)}</span><span>${fmt(progMeta[pIdx].totalSec)}</span>`;
+        const segCount = (p.segments || []).length;
+        gHead.innerHTML = `
+          <div class="prog-head-main">
+            <span class="prog-index">P${pIdx + 1}</span>
+            <span class="prog-title">${escapeHtml(p.title)}</span>
+          </div>
+          <div class="prog-meta">
+            <span class="prog-count">${segCount}节</span>
+            <span>${fmt(progMeta[pIdx].totalSec)}</span>
+          </div>
+        `;
+        gHead.addEventListener('click', () => loadProgramSegment(pIdx, 0, isPlaying, 0));
         grp.appendChild(gHead);
+        groupEls.push(grp);
         groupHeadEls.push(gHead);
 
         const ol = document.createElement('ol');
@@ -1803,6 +1915,7 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
           el.classList.toggle('active', i === pIdx);
           el.setAttribute('aria-selected', i === pIdx ? 'true' : 'false');
         });
+        groupEls.forEach((el, i) => el.classList.toggle('active', i === pIdx));
         groupHeadEls.forEach((el, i) => el.classList.toggle('active', i === pIdx));
         rundownItemEls.forEach((list, i) => {
           list.forEach((el, j) => el.classList.toggle('active', i === pIdx && j === sIdx));
