@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test-and-lint:
+    name: Unit Tests & Static Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package and check tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . ruff
+
+      - name: Lint with ruff
+        run: ruff check podcast_studio tests scripts
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Verify bundle render smoke
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from podcast_studio.site import build_episode_page, build_root_redirect_and_rss
+          out_root = Path("/tmp/visualcast-smoke")
+          bundle = json.loads(Path("content/episodes/2026-12-10/bundle.json").read_text(encoding="utf-8"))
+          page = build_episode_page(bundle, out_root / "20261210")
+          build_root_redirect_and_rss([bundle], out_root)
+          assert page.is_file() and page.stat().st_size > 10000
+          assert (out_root / "index.html").is_file()
+          assert (out_root / "feed.xml").is_file()
+          print("Render smoke OK:", page.stat().st_size, "bytes")
+          PY
+
+  security-gate:
+    name: Security & Secret Hygiene Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install security scanners
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . bandit pip-audit
+
+      - name: Run VisualCast security audit (AST + Secrets + Site XSS + Bandit)
+        run: python scripts/security_audit.py --out audit-report.json
+
+      - name: Run dependency vulnerability audit (pip-audit)
+        run: pip-audit --desc
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-audit-report
+          path: audit-report.json
+          if-no-files-found: ignore
+          retention-days: 14

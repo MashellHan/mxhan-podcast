@@ -1,0 +1,127 @@
+name: Nightly Security & QA Scan
+
+on:
+  schedule:
+    # 02:30 Asia/Shanghai (18:30 UTC) — runs overnight before morning triage & auto-fix
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+    inputs:
+      publish_issues:
+        description: File deduplicated GitHub issues for any findings
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visualcast-nightly-security-qa
+  cancel-in-progress: false
+
+jobs:
+  nightly-scan:
+    name: Security, Dependency & Render Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install VisualCast & security scanners
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . bandit pip-audit
+
+      - name: Run security & quality audit
+        id: audit
+        continue-on-error: true
+        run: |
+          python scripts/security_audit.py --out audit-report.json
+
+      - name: Check Python dependencies with pip-audit
+        id: deps
+        continue-on-error: true
+        run: |
+          pip-audit --format json --output pip-audit.json || true
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("audit-report.json").read_text(encoding="utf-8"))
+          deps_path = Path("pip-audit.json")
+          if deps_path.is_file() and deps_path.read_text(encoding="utf-8").strip():
+              deps_data = json.loads(deps_path.read_text(encoding="utf-8"))
+              for dep in deps_data.get("dependencies", []):
+                  for vuln in dep.get("vulns", []):
+                      vid = vuln.get("id", "UNKNOWN")
+                      pkg = dep.get("name", "unknown")
+                      ver = dep.get("version", "")
+                      fix = ", ".join(vuln.get("fix_versions", [])) or "latest"
+                      report["findings"].append({
+                          "fingerprint": f"pip-audit:{pkg}:{vid}",
+                          "rule_id": f"pip-audit-{vid}",
+                          "severity": "high",
+                          "path": "pyproject.toml",
+                          "line": 1,
+                          "title": f"Vulnerable dependency {pkg}=={ver} ({vid})",
+                          "detail": f"{vuln.get('description', 'Known vulnerability')}\nFix versions: {fix}",
+                      })
+              report["count"] = len(report["findings"])
+              report["status"] = "failed" if report["count"] > 0 else "passed"
+              Path("audit-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Run unit tests and site smoke check
+        id: tests
+        continue-on-error: true
+        run: |
+          python -m unittest discover -s tests -v
+
+      - name: Append test failure finding if unit tests failed
+        if: steps.tests.outcome == 'failure'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("audit-report.json").read_text(encoding="utf-8"))
+          report["findings"].append({
+              "fingerprint": "unittest:main:failure",
+              "rule_id": "unittest-failure",
+              "severity": "high",
+              "path": "tests/test_framework.py",
+              "line": 1,
+              "title": "Unit test suite failed on main",
+              "detail": "Inspect the Nightly Security & QA Scan workflow run logs and fix the failing test.",
+          })
+          report["count"] = len(report["findings"])
+          report["status"] = "failed"
+          Path("audit-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: File deduplicated issues & auto-close resolved findings
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.publish_issues == true)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/publish_audit_issues.py \
+            --report audit-report.json \
+            --repo "${{ github.repository }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-security-qa-report
+          path: audit-report.json
+          retention-days: 30
+
+      - name: Fail job if findings remain
+        run: |
+          python -c 'import json, sys; r = json.load(open("audit-report.json")); sys.exit(1 if r["count"] > 0 else 0)'
