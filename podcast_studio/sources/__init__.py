@@ -3,12 +3,29 @@
 from __future__ import annotations
 
 import json
+import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
+from xml.etree import ElementTree as StdET  # nosec B405 - guarded by _parse_safe_xml
 
 from podcast_studio.models import SourceItem, VideoAttachment
+
+try:
+    from defusedxml import ElementTree as SafeET
+except ImportError:  # pragma: no cover - fallback when defusedxml is absent offline
+    SafeET = None
+
+
+def _parse_safe_xml(xml_bytes: bytes) -> Any:
+    """Parse external RSS/Atom XML safely, rejecting DTD/ENTITY payloads."""
+    if SafeET is not None:
+        return SafeET.fromstring(xml_bytes)
+    head = xml_bytes[:4096].upper()
+    if b"<!DOCTYPE" in head or b"<!ENTITY" in head:
+        raise ValueError("Unsafe XML payload containing DOCTYPE/ENTITY declarations rejected")
+    return StdET.fromstring(xml_bytes)  # nosec B314 - DOCTYPE/ENTITY explicitly rejected above
 
 AdapterFn = Callable[[dict[str, Any], str], list[SourceItem]]
 ADAPTER_REGISTRY: dict[str, AdapterFn] = {}
@@ -163,20 +180,23 @@ def load_xreport_github_managed(source_cfg: dict[str, Any], edition_date: str) -
 def load_rss_feed(source_cfg: dict[str, Any], edition_date: str) -> list[SourceItem]:
     """Generic RSS/Atom source adapter for crypto, finance, politics, tech blogs, etc."""
     cfg = source_cfg["config"]
-    url = str(cfg["url"])
+    url = str(cfg["url"]).strip()
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ValueError(f"RSS source URL must use http/https with a host: {url!r}")
     limit = int(cfg.get("limit", 15))
     category = str(cfg.get("category", "RSS"))
     req = urllib.request.Request(url, headers={"User-Agent": "visualcast/0.1"})
-    with urllib.request.urlopen(req, timeout=15) as resp:
+    with urllib.request.urlopen(req, timeout=15) as resp:  # nosec B310 - scheme validated as http/https above
         xml_bytes = resp.read()
-    root = ET.fromstring(xml_bytes)
+    root = _parse_safe_xml(xml_bytes)
 
     items: list[SourceItem] = []
     entries = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
     for idx, node in enumerate(entries[:limit], start=1):
-        def _text(names: list[str]) -> str:
+        def _text(names: list[str], current_node: Any = node) -> str:
             for name in names:
-                el = node.find(name)
+                el = current_node.find(name)
                 if el is not None and el.text:
                     return el.text.strip()
             return ""

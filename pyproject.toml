@@ -5,6 +5,7 @@ description = "VisualCast — Configurable audio-synced interactive courseware p
 requires-python = ">=3.11"
 dependencies = [
     "edge-tts>=7.0.0",
+    "defusedxml>=0.7.1",
 ]
 
 [project.scripts]
@@ -13,3 +14,6 @@ visualcast = "podcast_studio.cli:main"
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["podcast_studio*"]

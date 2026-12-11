@@ -42,8 +42,7 @@ def _normalize_windows(items: list[dict[str, Any]], duration_sec: float) -> None
     items[0]["startSec"] = 0.0
     for i in range(len(items) - 1):
         next_start = items[i + 1]["startSec"]
-        if items[i]["endSec"] < next_start:
-            items[i]["endSec"] = next_start
+        items[i]["endSec"] = max(items[i]["endSec"], next_start)
     if duration_sec > 0:
         items[-1]["endSec"] = round(max(duration_sec, items[-1]["endSec"]), 3)
 
