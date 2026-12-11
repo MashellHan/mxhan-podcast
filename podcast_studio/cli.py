@@ -1,4 +1,4 @@
-"""Command-line interface for visual-pod."""
+"""Command-line interface for visualcast."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from podcast_studio.pipeline import build_episode, rebuild_site_from_script, run
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="visual-pod: configurable audio-synced courseware podcast pipeline")
+    parser = argparse.ArgumentParser(description="visualcast: configurable audio-synced courseware podcast pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_ingest = sub.add_parser("ingest", help="Collect and rank candidate items from profile sources")
