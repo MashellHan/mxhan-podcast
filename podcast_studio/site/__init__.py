@@ -527,9 +527,80 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     }
     .note-box .k { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
     .note-box .v { font-size: 13px; color: var(--fg); margin: 0; }
+    .transcript-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    .transcript-bar-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .follow-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .follow-btn.paused { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .transcript-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 4px 10px 12px 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+    .t-chapter {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      border-left: 3px solid transparent;
+      background: var(--surface-2);
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .t-chapter.active {
+      border-color: var(--line-strong);
+      border-left-color: var(--accent);
+    }
+    .t-chapter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .t-chapter-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .t-prog-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .t-chapter.active .t-prog-tag { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .t-chapter-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .t-chapter-dur { font-family: var(--mono); font-size: 11.5px; color: var(--muted); flex-shrink: 0; }
     .transcript-body { font-size: 14px; line-height: 1.85; color: var(--muted); }
     .cue { border-radius: 4px; padding: 1px 3px; cursor: pointer; }
-    .cue:hover { color: var(--fg); background: var(--surface-2); }
+    .cue:hover { color: var(--fg); background: var(--surface); }
     .cue.active { background: var(--accent-soft); color: var(--fg); font-weight: 600; }
 
     /* ===== Scene Type Styles ===== */
@@ -1019,12 +1090,16 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
     <section class="extras-wrap">
       <details open>
         <summary>
-          <span>本节笔记与完整文稿</span>
+          <span>本期笔记与全集文稿（可上下滑动回看，自动跟随当前播报）</span>
           <span class="toggle-hint"></span>
         </summary>
         <div class="extras-body">
           <div class="notes-grid" id="notesGrid"></div>
-          <div class="transcript-body" id="transcriptBody"></div>
+          <div class="transcript-bar">
+            <span class="transcript-bar-label" id="transcriptCount">全集文稿</span>
+            <button class="follow-btn" id="followBtn" type="button">自动跟随中</button>
+          </div>
+          <div class="transcript-scroll" id="transcriptScroll"></div>
         </div>
       </details>
     </section>
@@ -1062,6 +1137,8 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       const liveSubtitle = document.getElementById('liveSubtitle');
       const showSwitcher = document.getElementById('showSwitcher');
       const rundownScroll = document.getElementById('rundownScroll');
+      const transcriptScroll = document.getElementById('transcriptScroll');
+      const followBtn = document.getElementById('followBtn');
 
       const playBtn = document.getElementById('playBtn');
       const prevBtn = document.getElementById('prevBtn');
@@ -1079,6 +1156,9 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       let pendingSeekSec = null;
       let lastSubText = '';
       let isPlaying = false;
+      let userScrollingUntil = 0;
+      let isProgrammaticScroll = false;
+      let lastScrolledCueKey = '';
 
       const ICONS = {
         podcast: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="11" r="2"/><path d="M8.5 14.5a5 5 0 1 1 7 0"/><path d="M5.5 17.5a9 9 0 1 1 13 0"/><path d="M12 13v8"/></svg>',
@@ -1226,6 +1306,102 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
       });
 
       if (programs.length <= 1) showSwitcher.style.display = 'none';
+
+      // Build the full scrollable transcript across ALL programs & chapters once
+      // so switching chapters never hides earlier text.
+      const chapterBlockEls = [];
+      const cueElsByKey = new Map();
+      let totalChapters = 0;
+      programs.forEach((p, pIdx) => {
+        const blocks = [];
+        (p.segments || []).forEach((seg, sIdx) => {
+          totalChapters += 1;
+          const block = document.createElement('article');
+          block.className = 't-chapter';
+          block.dataset.prog = String(pIdx);
+          block.dataset.seg = String(sIdx);
+
+          const head = document.createElement('div');
+          head.className = 't-chapter-head';
+          head.innerHTML = `
+            <div class="t-chapter-meta">
+              <span class="t-prog-tag">${escapeHtml(p.title)} · ${String(sIdx + 1).padStart(2, '0')}</span>
+              <span class="t-chapter-title">${escapeHtml(seg.title)}</span>
+            </div>
+            <span class="t-chapter-dur">${fmt(seg.durationSec)}</span>
+          `;
+          head.addEventListener('click', () => loadProgramSegment(pIdx, sIdx, true, 0));
+          block.appendChild(head);
+
+          const body = document.createElement('div');
+          body.className = 'transcript-body';
+          const cueList = [];
+          if (seg.cues && seg.cues.length) {
+            seg.cues.forEach((c, cIdx) => {
+              const span = document.createElement('span');
+              span.className = 'cue';
+              span.dataset.start = String(c.startSec);
+              span.dataset.end = String(c.endSec);
+              span.textContent = cleanDisplayText(c.text);
+              span.addEventListener('click', () => {
+                const target = Number(c.startSec || 0) + 0.05;
+                if (pIdx === currentProgIdx && sIdx === currentSegIdx) {
+                  const m = activeMedia();
+                  if (m.readyState >= 1) {
+                    m.currentTime = target;
+                    syncUI();
+                    return;
+                  }
+                }
+                loadProgramSegment(pIdx, sIdx, true, target);
+              });
+              body.appendChild(span);
+              if (cIdx < seg.cues.length - 1) body.appendChild(document.createTextNode(' '));
+              cueList.push(span);
+            });
+          } else {
+            body.textContent = cleanDisplayText(seg.spokenText || '');
+          }
+          cueElsByKey.set(`${pIdx}:${sIdx}`, cueList);
+          block.appendChild(body);
+          transcriptScroll.appendChild(block);
+          blocks.push(block);
+        });
+        chapterBlockEls.push(blocks);
+      });
+      document.getElementById('transcriptCount').textContent = `全部 ${totalChapters} 节完整文稿（点击任意一句跳转）`;
+
+      function updateFollowBadge() {
+        const paused = Date.now() < userScrollingUntil;
+        followBtn.classList.toggle('paused', paused);
+        followBtn.textContent = paused ? '回到当前播报 ↻' : '自动跟随中';
+      }
+
+      function scrollTranscriptToElement(targetEl, force = false) {
+        if (!targetEl || !transcriptScroll) return;
+        if (!force && Date.now() < userScrollingUntil) return;
+        const cRect = transcriptScroll.getBoundingClientRect();
+        const tRect = targetEl.getBoundingClientRect();
+        const relTop = tRect.top - cRect.top + transcriptScroll.scrollTop;
+        const desiredTop = Math.max(0, relTop - Math.round(transcriptScroll.clientHeight * 0.28));
+        isProgrammaticScroll = true;
+        transcriptScroll.scrollTo({ top: desiredTop, behavior: 'smooth' });
+        window.setTimeout(() => { isProgrammaticScroll = false; }, 450);
+      }
+
+      transcriptScroll.addEventListener('scroll', () => {
+        if (isProgrammaticScroll) return;
+        userScrollingUntil = Date.now() + 6000;
+        updateFollowBadge();
+      }, { passive: true });
+
+      followBtn.addEventListener('click', () => {
+        userScrollingUntil = 0;
+        updateFollowBadge();
+        const activeCue = transcriptScroll.querySelector('.cue.active')
+          || chapterBlockEls[currentProgIdx]?.[currentSegIdx];
+        scrollTranscriptToElement(activeCue, true);
+      });
 
       let segFillEls = [];
       function rebuildTimeline(pIdx) {
@@ -1528,11 +1704,31 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
 
         syncSceneAndSubtitle(seg, cur);
 
-        document.querySelectorAll('#transcriptBody .cue').forEach((el) => {
-          const st = Number(el.dataset.start);
-          const ed = Number(el.dataset.end);
-          el.classList.toggle('active', cur >= st && cur <= ed + 0.15);
+        const activeKey = `${currentProgIdx}:${currentSegIdx}`;
+        let activeCueEl = null;
+        let activeCueIdx = -1;
+        cueElsByKey.forEach((list, key) => {
+          const isCurSeg = key === activeKey;
+          list.forEach((el, idx) => {
+            const st = Number(el.dataset.start);
+            const ed = Number(el.dataset.end);
+            const on = isCurSeg && cur >= st && cur <= ed + 0.15;
+            el.classList.toggle('active', on);
+            if (on && !activeCueEl) {
+              activeCueEl = el;
+              activeCueIdx = idx;
+            }
+          });
         });
+
+        updateFollowBadge();
+        if (activeCueEl) {
+          const cueKey = `${activeKey}:${activeCueIdx}`;
+          if (cueKey !== lastScrolledCueKey) {
+            lastScrolledCueKey = cueKey;
+            scrollTranscriptToElement(activeCueEl, false);
+          }
+        }
       }
 
       function renderStage(pIdx, sIdx) {
@@ -1596,26 +1792,12 @@ PLAYER_HTML_TEMPLATE = """<!doctype html>
           `<div class="note-box"><div class="k">${escapeHtml(k)}</div><p class="v">${escapeHtml(v)}</p></div>`
         ).join('');
 
-        const tBody = document.getElementById('transcriptBody');
-        if (seg.cues && seg.cues.length) {
-          tBody.innerHTML = seg.cues.map((c) =>
-            `<span class="cue" data-start="${c.startSec}" data-end="${c.endSec}">${escapeHtml(cleanDisplayText(c.text))}</span>`
-          ).join(' ');
-          tBody.querySelectorAll('.cue').forEach((el) => {
-            el.addEventListener('click', () => {
-              const target = Number(el.dataset.start || 0) + 0.05;
-              const m = activeMedia();
-              if (m.readyState >= 1) {
-                m.currentTime = target;
-                syncUI();
-              } else {
-                loadProgramSegment(currentProgIdx, currentSegIdx, true, target);
-              }
-            });
-          });
-        } else {
-          tBody.textContent = seg.spokenText || '';
-        }
+        chapterBlockEls.forEach((blocks, i) => {
+          blocks.forEach((el, j) => el.classList.toggle('active', i === pIdx && j === sIdx));
+        });
+        lastScrolledCueKey = '';
+        const curBlock = chapterBlockEls[pIdx]?.[sIdx];
+        if (curBlock) scrollTranscriptToElement(curBlock, false);
 
         tabEls.forEach((el, i) => {
           el.classList.toggle('active', i === pIdx);
