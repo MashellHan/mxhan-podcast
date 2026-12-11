@@ -1,9 +1,9 @@
-# mxhan-podcast
+# VisualPod (`visual-pod`)
 
-从「可配置数据源」到「可上线播客站点」的独立制作框架，面向 `https://mxhan.com/podcast/`。
+音频驱动的交互式课件播客框架（Audio-Synced Interactive Courseware Podcast Studio），从「可配置数据源」到「一日三档动画播客网页 + RSS」，线上部署于 `https://mxhan.com/podcast/`。
 
-- **Phase 1（当前）**：完整跑通纯语音日播链路（多源采集 → 兴趣筛选 → 口播脚本 → TTS 语音合成 → 响度对齐与转场封装 → 静态网页播放器 + 整期 MP3 + RSS）。
-- **Phase 2（已预留协议）**：同一份 `episode.json` 分段清单天然支持 `type: "video"` 节点，后续开启 `videoPolicy.enabled = true` 即可升级为「新闻联播式」音视频交叠插播，无需迁移底层结构。
+- **多档日播 + 交互式动画舞台**：原生支持一日多档节目（如 X 日报 / GitHub 热门项目 / KOL 动态），按口播逐句时间戳驱动 Archify / OpenMotion 风格多场景 SVG/HTML 动效、实时字幕与全集自动跟随文稿。
+- **Phase 2 视频插播协议**：同一份分段清单支持 `type: "video"` 节点，开启后即可无缝切换音视频交叠播报。
 
 ## 核心特点：数据源与关注领域完全可配置
 
@@ -33,7 +33,7 @@
 ## 快速运行
 
 ```bash
-cd /Users/mengxionghan/workspace/mxhan-podcast
+cd /Users/mengxionghan/workspace/visual-pod
 
 # 1. 采集并筛选候选池（生成 brief.json）
 .venv/bin/python -m podcast_studio.cli ingest \
@@ -56,7 +56,7 @@ cd /Users/mengxionghan/workspace/mxhan-podcast
 ## 目录结构
 
 ```text
-mxhan-podcast/
+visual-pod/
 ├── config/profiles/          # 可编辑的领域、数据源、时长与音色配置
 ├── podcast_studio/
 │   ├── sources/              # 可插拔数据源适配器注册表

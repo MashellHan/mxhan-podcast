@@ -166,7 +166,7 @@ def load_rss_feed(source_cfg: dict[str, Any], edition_date: str) -> list[SourceI
     url = str(cfg["url"])
     limit = int(cfg.get("limit", 15))
     category = str(cfg.get("category", "RSS"))
-    req = urllib.request.Request(url, headers={"User-Agent": "mxhan-podcast/0.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "visual-pod/0.1"})
     with urllib.request.urlopen(req, timeout=15) as resp:
         xml_bytes = resp.read()
     root = ET.fromstring(xml_bytes)
