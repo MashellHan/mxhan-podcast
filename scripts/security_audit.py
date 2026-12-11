@@ -16,7 +16,6 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 SECRET_PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [

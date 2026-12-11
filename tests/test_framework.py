@@ -7,12 +7,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from podcast_studio.models import SourceItem
 from podcast_studio.pipeline import validate_episode_durations
 from podcast_studio.profile import load_profile
 from podcast_studio.selector import select_candidates
 from podcast_studio.site import build_episode_page, build_root_redirect_and_rss
-from podcast_studio.sources import collect_sources
+from podcast_studio.sources import collect_sources, load_rss_feed
 from podcast_studio.storyboard import resolve_storyboard_beats, validate_storyboard
 from podcast_studio.tts import apply_pronunciation_map
 
@@ -158,6 +157,20 @@ class PodcastFrameworkTests(unittest.TestCase):
 
         bad_errs = validate_storyboard("bad", {"scenes": [{"type": "unknown"}]})
         self.assertGreaterEqual(len(bad_errs), 1)
+
+    def test_rss_source_rejects_non_http_schemes(self) -> None:
+        with self.assertRaises(ValueError):
+            load_rss_feed(
+                {"id": "evil", "type": "rss_feed", "config": {"url": "file:///etc/passwd"}},
+                "2026-12-10",
+            )
+
+    def test_safe_xml_rejects_xxe_doctype(self) -> None:
+        from podcast_studio.sources import _parse_safe_xml
+
+        xxe = b'<?xml version="1.0"?><!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><rss/>'
+        with self.assertRaises(ValueError):
+            _parse_safe_xml(xxe)
 
 
 if __name__ == "__main__":

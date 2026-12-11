@@ -11,12 +11,11 @@ Also remains 100% backward-compatible with single-episode manifests.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import format_datetime
 from html import escape
 from pathlib import Path
 from typing import Any
-
 
 PLAYER_HTML_TEMPLATE = """<!doctype html>
 <html lang="zh-CN" data-theme="dark" data-show-theme="editorial-x">
@@ -2433,8 +2432,8 @@ def _discover_available_dates(site_root: Path, current_manifest: dict[str, Any])
                                 "url": f"../{dt.replace('-', '')}/",
                                 "programsCount": len(m.get("programs", [])) or 1,
                             }
-                    except Exception:
-                        pass
+                    except (OSError, json.JSONDecodeError):
+                        continue
                     break
     cur_dt = current_manifest.get("date")
     if cur_dt:
@@ -2500,7 +2499,7 @@ def build_root_redirect_and_rss(episodes: list[dict[str, Any]], site_root: Path)
     for ep in episodes_sorted:
         slug = ep["date"].replace("-", "")
         ep_url = f"{base_url}/{slug}/"
-        pub_dt = datetime.fromisoformat(f"{ep['date']}T09:00:00+08:00").astimezone(timezone.utc)
+        pub_dt = datetime.fromisoformat(f"{ep['date']}T09:00:00+08:00").astimezone(UTC)
         if "programs" in ep:
             for prog in ep["programs"]:
                 fa = prog.get("fullAudio") or {}
@@ -2516,7 +2515,7 @@ def build_root_redirect_and_rss(episodes: list[dict[str, Any]], site_root: Path)
       <pubDate>{format_datetime(pub_dt)}</pubDate>
       <description>{escape(prog.get('tagline', ''))}</description>
       <enclosure url="{escape(mp3_url)}" length="{int(fa.get('bytes', 0))}" type="audio/mpeg" />
-      <itunes:duration>{int(round(fa.get('durationSec', 0)))}</itunes:duration>
+      <itunes:duration>{round(fa.get('durationSec', 0))}</itunes:duration>
     </item>"""
                 )
         else:
@@ -2530,7 +2529,7 @@ def build_root_redirect_and_rss(episodes: list[dict[str, Any]], site_root: Path)
       <pubDate>{format_datetime(pub_dt)}</pubDate>
       <description>{escape(ep['summary'])}</description>
       <enclosure url="{escape(mp3_url)}" length="{int(ep['fullAudio']['bytes'])}" type="audio/mpeg" />
-      <itunes:duration>{int(round(ep['fullAudio']['durationSec']))}</itunes:duration>
+      <itunes:duration>{round(ep['fullAudio']['durationSec'])}</itunes:duration>
     </item>"""
             )
 

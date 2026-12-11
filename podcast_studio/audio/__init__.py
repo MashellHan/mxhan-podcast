@@ -130,7 +130,7 @@ def generate_silence(output_mp3: Path, duration_ms: int) -> None:
             "-f",
             "lavfi",
             "-i",
-            f"anullsrc=r=44100:cl=stereo",
+            "anullsrc=r=44100:cl=stereo",
             "-t",
             f"{dur:.3f}",
             "-codec:a",

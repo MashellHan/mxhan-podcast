@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +13,6 @@ from podcast_studio.audio import (
     generate_stinger,
     measure_loudness,
     normalize_speech,
-    probe_duration,
     sha256_file,
 )
 from podcast_studio.profile import load_profile
@@ -35,7 +34,7 @@ def run_ingest(profile_path: Path, edition_date: str, out_dir: Path) -> Path:
         "schemaVersion": 1,
         "profileId": profile["profileId"],
         "date": edition_date,
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "generatedAt": datetime.now(UTC).isoformat(),
         "show": profile["show"],
         "editorial": profile["editorial"],
         "candidateCount": len(items),
@@ -228,7 +227,7 @@ def build_episode(
         "title": script["title"],
         "summary": script["summary"],
         "show": profile["show"],
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "generatedAt": datetime.now(UTC).isoformat(),
         "editorialReport": brief_info,
         "audioMetrics": {
             "totalDurationSec": total_duration_sec,
